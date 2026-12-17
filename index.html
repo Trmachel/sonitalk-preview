@@ -1064,13 +1064,22 @@
     padding: 0 2px 2px;
     font-size: var(--type-label-sm);
     color: var(--m-ink-muted);
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+  }
+  .demo-bar > span {
+    white-space: nowrap;
+    flex-shrink: 0;
   }
   .demo-tools {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex-wrap: nowrap;
+    min-width: 0;
   }
+  .demo-tools::-webkit-scrollbar { display: none; }
   .tool-pill-sm {
     border: 1px solid var(--m-outline);
     background: var(--m-surface);
@@ -1085,9 +1094,101 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
     transition: border-color 0.14s, color 0.14s, background 0.14s;
   }
   .tool-pill-sm:hover { border-color: var(--d-mint); color: var(--d-mint); }
+  .tool-pill-sm.mint-act { border-color: transparent; background: var(--d-mint-soft); color: var(--d-mint-ink); }
+  .bg-sync-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 14px;
+    background: var(--d-mint-soft);
+    color: var(--d-mint-ink);
+    font-size: var(--type-label-sm);
+    font-weight: 700;
+    margin-top: 2px;
+    cursor: pointer;
+    border: none;
+    width: 100%;
+    font-family: inherit;
+  }
+  .pending-batch-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 2px 2px 0;
+    font-size: var(--type-label-sm);
+    color: var(--m-ink-muted);
+    font-weight: 700;
+  }
+  .off-play-bar {
+    display: grid;
+    grid-template-columns: 50px 1fr 50px 54px;
+    gap: 6px;
+    align-items: center;
+  }
+  .off-ctrl-btn {
+    min-height: 44px;
+    border-radius: 14px;
+    border: 1px solid var(--m-outline);
+    background: var(--m-surface);
+    color: var(--m-ink);
+    font-family: inherit;
+    font-size: var(--type-label-sm);
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+  }
+  .off-ctrl-btn.active { background: var(--d-mint-soft); color: var(--d-mint-ink); border-color: transparent; }
+  /* User Account Card & SMS Login Controls */
+  .user-card {
+    background: var(--m-surface);
+    border-radius: 20px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 2px 10px rgba(21, 27, 38, 0.035);
+    cursor: pointer;
+  }
+  .user-card-l { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .user-avatar {
+    width: 44px; height: 44px; border-radius: 999px; flex-shrink: 0;
+    background: var(--d-mint-soft); color: var(--d-mint-ink);
+    display: grid; place-items: center; font-weight: 700; font-size: 16px;
+  }
+  .user-avatar.guest { background: var(--m-surface-soft); color: var(--m-ink-muted); }
+  .sms-field {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--m-surface-soft); border-radius: 16px; padding: 0 12px; min-height: 48px;
+  }
+  .sms-prefix { font-weight: 700; color: var(--m-ink); font-size: var(--type-body-md); padding-right: 8px; border-right: 1px solid var(--m-outline); flex-shrink: 0; }
+  .sms-input {
+    border: none; background: transparent; color: var(--m-ink); font-family: inherit;
+    font-size: var(--type-body-md); width: 100%; min-width: 0; outline: none; min-height: 44px;
+  }
+  .sms-code-btn {
+    border: none; background: var(--d-mint-soft); color: var(--d-mint-ink);
+    font-family: inherit; font-size: var(--type-label-sm); font-weight: 700;
+    padding: 0 12px; min-height: 36px; border-radius: 999px; cursor: pointer;
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .sms-code-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .agree-row {
+    display: flex; align-items: flex-start; gap: 8px; font-size: var(--type-label-sm);
+    color: var(--m-ink-sub); line-height: 1.5; cursor: pointer; padding: 2px 0;
+  }
+  .agree-row input { margin-top: 3px; accent-color: var(--d-mint); width: 16px; height: 16px; flex-shrink: 0; }
   .turn-card.flagged {
     border-left: 3.5px solid var(--d-mint);
     background: var(--m-surface);
@@ -1192,6 +1293,8 @@
     align-items: center;
     justify-content: center;
     gap: 5px;
+    white-space: nowrap;
+    flex-shrink: 0;
     cursor: pointer;
     margin: -6px 0;
   }
@@ -1380,10 +1483,29 @@
     gap: 6px;
     margin-bottom: 8px;
   }
+  .type-dir-pill {
+    min-height: 44px;
+    padding: 0 10px;
+    border-radius: 14px;
+    border: none;
+    background: var(--d-mint-soft);
+    color: var(--d-mint-ink);
+    font-family: inherit;
+    font-size: var(--type-label-sm);
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .type-dir-pill.partner {
+    background: var(--d-coral-soft);
+    color: var(--d-coral-ink);
+  }
   .type-translate-bar .m-search {
     padding-left: 12px;
     min-height: 44px;
     background: var(--m-surface-soft);
+    min-width: 0;
   }
   .speak-key.dimmed {
     opacity: 0.48;
@@ -1473,6 +1595,16 @@
 
   /* Chips (48dp touch height, candy-tinted, zero vertical hit overlap) */
   .chip-row { display: flex; flex-wrap: wrap; row-gap: 0; column-gap: 8px; }
+  .chip-row.scroll-x {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    column-gap: 4px;
+    margin: 0 -2px;
+    padding: 0 2px;
+  }
+  .chip-row.scroll-x::-webkit-scrollbar { display: none; }
+  .chip-row.scroll-x .m-chip { flex-shrink: 0; white-space: nowrap; }
   .m-chip {
     border: 6px solid transparent;
     background-clip: padding-box;
@@ -1578,6 +1710,8 @@
   .lc-meta { font-size: var(--type-label-sm); color: var(--m-ink-muted); }
   .lc-preview { font-size: var(--type-label-md); color: var(--m-ink-sub); line-height: 1.58; }
   .lc-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; gap: 8px; }
+  .lc-foot > span { min-width: 0; line-height: 1.35; }
+  .lc-foot > div { flex-shrink: 0; }
 
   /* 3 Clean Porcelain Hardware Metric Tiles */
   .hw-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0; }
@@ -2325,6 +2459,7 @@
               <button class="sub-seg-btn" id="mmTabTxt" onclick="setMeetDetailTab('txt')">转写原文</button>
             </div>
           </div>
+          <div id="subMeetLiveBanner"></div>
           <div class="m-body" id="subMeetBody" style="padding:14px;"></div>
           <div class="dopamine-dock" style="border-radius:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 14px;">
             <button class="m-btn soft-violet" onclick="toggleSummaryRead()" id="btnReadSummary">
@@ -2356,6 +2491,7 @@
           <div class="sub-meta-bar">
             <div class="num" style="font-size:var(--type-label-md);color:var(--m-ink-sub);" id="subRecMeta">翻译记录</div>
           </div>
+          <div id="subRecLiveBanner"></div>
           <div class="m-body" id="subRecBody" style="padding:14px;gap:10px;"></div>
           <div class="dopamine-dock" style="border-radius:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 14px;">
             <button class="m-btn soft-mint" onclick="playTurnAudio('正在回放历史记录')">重听播报</button>
@@ -2375,6 +2511,7 @@
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
             </button>
           </div>
+          <div id="subOffLiveBanner"></div>
           <div class="m-body" style="padding:14px;gap:12px;">
             <div class="storage-hero">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
@@ -2385,16 +2522,21 @@
               <div class="num" style="display:flex;justify-content:space-between;font-size:var(--type-label-sm);margin:0 0 10px;">
                 <span id="offCur">04:12</span><span id="offDurTotal">18:25</span>
               </div>
-              <button class="m-btn mint" style="width:100%;" id="btnOffPlay" onclick="toggleOffPlay()">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-                <span>播放离线录音</span>
-              </button>
+              <div class="off-play-bar">
+                <button type="button" class="off-ctrl-btn num" onclick="skipOffAudio(-15)" aria-label="后退 15 秒">-15s</button>
+                <button class="m-btn mint" style="width:100%;min-height:44px;" id="btnOffPlay" onclick="toggleOffPlay()">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                  <span>播放原声</span>
+                </button>
+                <button type="button" class="off-ctrl-btn num" onclick="skipOffAudio(15)" aria-label="快进 15 秒">+15s</button>
+                <button type="button" class="off-ctrl-btn num" id="btnOffRate" onclick="cycleOffRate()" aria-label="切换播放倍速">1.0×</button>
+              </div>
             </div>
 
             <div class="group-card">
-              <div class="set-row" onclick="showSnack('离线转写支持 103 种语种切换')">
+              <div class="set-row" onclick="openLangSheet('offline')">
                 <span>识别语种</span>
-                <span class="set-val">中文（普通话）</span>
+                <span class="set-val" id="offLangVal">中文</span>
               </div>
               <div class="set-row" onclick="toggleDiarize()">
                 <span>区分说话人</span>
@@ -2477,6 +2619,7 @@
 
         <div class="sim-sub">
           <button class="pill-toggle" onclick="openPrivacyGate()">首启隐私弹窗</button>
+          <button class="pill-toggle" onclick="openLoginSheet()">短信登录弹窗</button>
           <button class="pill-toggle" onclick="openPairingSheet()">开箱蓝牙配对</button>
           <button class="pill-toggle" onclick="openStorageSheet()">存储卡管理</button>
         </div>
@@ -2877,6 +3020,8 @@ const state = {
   playingTurn: false,
   selectedTurnId: 1,
   typeInputOpen: false,
+  typeDir: 'src',
+  transSessionCount: 1,
   demoPhraseIdx: 0,
   autoSpeak: true,
   autoReconnect: true,
@@ -2889,6 +3034,8 @@ const state = {
     { id: 'sp1', src: '欢迎来到声云智能展位，可以试戴一下这款 AI 翻译领夹麦。', dst: 'Welcome to the Sinicloud booth—feel free to try our AI translation clip-on mic.', dir: 'ZH → EN' },
     { id: 'sp2', src: '麻烦帮我打包，不要香菜和花生，谢谢。', dst: 'Could you pack this to go, no cilantro or peanuts please? Thank you.', dir: 'ZH → EN' }
   ],
+  phraseFormOpen: false,
+  activeSheet: null,
   flipRotated: false,
   aboutTaps: 0,
   devDiagOpen: false,
@@ -2897,11 +3044,23 @@ const state = {
   activeRecDetailId: 'rec-trans-1',
   meetStep: 1,
   meetSessionCount: 1,
+  meetIsDemo: true,
   aiListening: false,
   activeOffId: 'f1',
   offPlaying: false,
   offSeekSec: 252,
+  offRate: 1.0,
+  offLang: LANGS[0],
   diarizeOn: true,
+  user: {
+    loggedIn: true,
+    rawPhone: '13800138042',
+    phone: '138****8042',
+    boundSn: 'SN-8042',
+    cloudSync: true,
+    smsCountdown: 0,
+    smsSentCode: '884210'
+  },
   hwPower: true,
   hwCharging: false,
   hwOfflineRec: false,
@@ -2993,6 +3152,7 @@ let hwOffTimer = null;
 let hwSpeakTimer = null;
 let autoResumeTimer = null;
 let offPlayTimer = null;
+let smsTimer = null;
 let dlTimers = {};
 let dlTimeouts = {};
 
@@ -3058,6 +3218,24 @@ function scheduleAutoResumeDownloads() {
 function isConnected() { return state.hwPower && state.scenario !== 'disconnected'; }
 function batteryVal() { return state.scenario === 'low_bat' ? 9 : (state.hwCharging ? 94 : 86); }
 function freeStorageGb() { return state.scenario === 'low_bat' ? 2.4 : 24.8; }
+function effectiveOutputTarget() { return isConnected() ? state.outputTarget : '手机扬声器'; }
+function getVisiblePendingSdFiles() {
+  if (isConnected()) return state.sdFiles.filter(f => f.status !== 'synced');
+  if (state.user.loggedIn && state.user.boundSn) return state.sdFiles.filter(f => f.status === 'partial');
+  return [];
+}
+function pauseOfflinePlayerIfRunning() {
+  if (!state.offPlaying) return;
+  clearInterval(offPlayTimer);
+  state.offPlaying = false;
+  const btn = document.getElementById('btnOffPlay');
+  if (btn) btn.querySelector('span').textContent = '播放原声';
+}
+function refreshActiveSheet() {
+  if (state.activeSheet === 'pairing') openPairingSheet();
+  else if (state.activeSheet === 'storage') openStorageSheet();
+  else if (state.activeSheet === 'account') openAccountSheet();
+}
 
 function hwSpeakPulse(ms) {
   if (!state.hwPower || !isConnected() || state.outputTarget !== '领夹麦扬声器') return;
@@ -3083,23 +3261,31 @@ function toggleHwPower() {
     document.getElementById('simDisconnected').classList.add('active');
     showSnack(pausedDl ? '领夹麦已关机断连，活跃导入已保留断点暂停' : '领夹麦电源已拨至 OFF 关机，蓝牙连接已断开');
     renderPhone();
+    refreshActiveSheet();
   } else {
-    // Power ON: auto-reconnect if enabled
+    // Power ON
     state.hwPower = true;
-    if (state.autoReconnect) {
+    if (state.activeSheet === 'pairing') {
+      state.scenario = 'disconnected';
+      renderPhone();
+      openPairingSheet();
+      showSnack('领夹麦已开机广播，扫描列表已实时发现 SoniTalk 领夹麦（SN-8042）');
+    } else if (state.autoReconnect && state.user.boundSn) {
       applyScenario('connected');
+      refreshActiveSheet();
       showSnack('领夹麦已开机，1 秒自动回连成功（电量 ' + batteryVal() + '%）');
     } else {
       state.scenario = 'disconnected';
-      showSnack('领夹麦已拨至 ON 开机广播（未开自动回连，可手动配对或按麦键离线录）');
+      showSnack('领夹麦已拨至 ON 开机广播，可点「扫描并绑定领夹麦」或直接按麦键离线录');
       renderPhone();
+      refreshActiveSheet();
     }
   }
 }
 
 function toggleHwBluetooth() {
   if (!state.hwPower) {
-    showSnack('请先拨动右侧电源开关至 ON 开机');
+    showSnack('领夹麦已关机：请先将电源开关拨至 ON 开机');
     return;
   }
   if (isConnected()) {
@@ -3111,9 +3297,15 @@ function toggleHwBluetooth() {
     document.getElementById('simDisconnected').classList.add('active');
     showSnack(pausedDl ? '领夹麦已离开手机（已保留导入断点）：现在按主按键可离线独立录音' : '领夹麦已离开手机（保持开机）：现在按主按键即可演示离线独立存卡录音');
     renderPhone();
+    refreshActiveSheet();
   } else {
-    // Reconnect! If offline standalone recording is in progress -> seamless offline-to-online meeting continuity!
+    // Reconnect! If offline standalone recording is in progress -> seamless offline-to-online meeting continuity ONLY for bound mic!
     if (state.hwOfflineRec) {
+      if (!state.user.boundSn) {
+        openPairingSheet();
+        showSnack('未绑定领夹麦无法自动续写：请先点击「连接并绑定」，或在机身按麦键停录存卡');
+        return;
+      }
       const elapsed = Math.max(state.hwOfflineSec, 3);
       clearInterval(hwOffTimer);
       state.hwOfflineRec = false;
@@ -3124,22 +3316,28 @@ function toggleHwBluetooth() {
       state.tab = 'translate';
       state.transMode = 'meeting';
       state.meetStep = 1;
+      state.meetIsDemo = false;
       state.recording = true;
       state.meetPaused = false;
       state.recSec = elapsed;
       startTimers();
       syncNavActive();
-      showSnack(`检测到领夹麦正在离线录音（${fmtSec(elapsed)}），已无缝切入会议实时转写`);
+      showSnack(`检测到已绑领夹麦正在离线录音（${fmtSec(elapsed)}），已无缝切入会议实时转写`);
       renderPhone(true);
+      refreshActiveSheet();
+    } else if (!state.user.boundSn) {
+      openPairingSheet();
+      showSnack('领夹麦已靠近手机，请点击「连接并绑定」完成首次绑定');
     } else {
       applyScenario('connected');
+      refreshActiveSheet();
     }
   }
 }
 
 function toggleHwCharging() {
   state.hwCharging = !state.hwCharging;
-  if (state.hwCharging && state.scenario === 'low_bat') {
+  if (state.hwPower && state.hwCharging && state.scenario === 'low_bat') {
     state.scenario = 'connected';
     ['simConnected', 'simOfflineJoin', 'simDisconnected', 'simLowBat'].forEach(id => document.getElementById(id).classList.remove('active'));
     document.getElementById('simConnected').classList.add('active');
@@ -3231,7 +3429,7 @@ function pressHwRecordKey() {
 function toggleQuickMute() {
   state.autoSpeak = !state.autoSpeak;
   renderPhone();
-  showSnack(state.autoSpeak ? `已开启自动播报（${state.outputTarget}）` : '已静音：翻译仅出双语文字，不自动外放');
+  showSnack(state.autoSpeak ? `已开启自动播报（当前输出：${effectiveOutputTarget()}）` : '已静音：翻译与 AI 仅出文字，不自动外放');
 }
 
 function markMeetingHighlight() {
@@ -3250,6 +3448,10 @@ function markMeetingHighlight() {
 }
 
 function openUsbModal() {
+  if (isDeviceRecording()) {
+    showSnack('正在录音中，请先停止录音再连接电脑读盘，避免音频文件损坏');
+    return;
+  }
   const list = document.getElementById('usbFileList');
   list.innerHTML = state.sdFiles.length
     ? state.sdFiles.map((f, idx) => `
@@ -3297,7 +3499,7 @@ function renderHwDeck() {
   // Badge & primary hardware button states
   if (!state.hwPower) {
     badge.className = 'deck-badge off';
-    badge.textContent = '已关机';
+    badge.textContent = state.hwCharging ? '已关机 · ⚡' : '已关机';
     recBtn.className = 'deck-btn off-muted';
     recLbl.textContent = '未开机';
   } else if (state.hwOfflineRec) {
@@ -3353,14 +3555,16 @@ function renderHwDeck() {
   if (!state.hwPower) {
     hint.innerHTML = '<strong>电源已关闭：</strong><span>旋转到右侧拨动电源滑块，或直接点上方「电源：OFF」开机。</span>';
   } else if (state.hwOfflineRec) {
-    hint.innerHTML = `<strong>离线独立存卡中（${fmtSec(state.hwOfflineSec)}）：</strong><span>再按停录落盘；或点下方「回到手机旁」无缝续写会议。</span>`;
+    hint.innerHTML = state.user.boundSn
+      ? `<strong>离线独立存卡中（${fmtSec(state.hwOfflineSec)}）：</strong><span>再按停录落盘；或点下方「回到手机旁」无缝续写会议。</span>`
+      : `<strong>离线独立存卡中（${fmtSec(state.hwOfflineSec)}）：</strong><span>再按停录落盘；绑定手机后支持靠近无缝续写会议。</span>`;
   } else if (!conn) {
     hint.innerHTML = '<strong>当前未连手机（保持开机）：</strong><span>直接点 3D 机身绿键即可离线录音并存入 SD 卡。</span>';
   } else if (state.tab === 'translate' && state.transMode === 'bilingual') {
     hint.innerHTML = `<strong>所见即所得 · 当前按麦键：</strong><span>双语翻译 · 直接说「${escHtml(state.srcLang.name)}」并译成 ${escHtml(state.dstLang.name)}。</span>`;
   } else if (state.tab === 'translate' && state.transMode === 'meeting') {
     hint.innerHTML = state.recording
-      ? '<strong>会议实时录音中 · 短按麦键：</strong><span>立刻打 1 处「★ 重点时间戳」，不会误中断会议录音。</span>'
+      ? '<strong>会议实时录音中 · 短按麦键：</strong><span>打 1 处「★ 重点时间戳」（防误停）；结束请在手机点「结束保存」（长按 2 秒结束待固件确认）。</span>'
       : '<strong>所见即所得 · 当前按麦键：</strong><span>开始会议实时转写，同时将原声写入存储卡。</span>';
   } else if (state.tab === 'ai') {
     hint.innerHTML = state.aiListening
@@ -3371,8 +3575,13 @@ function renderHwDeck() {
   }
 
   // Quick control buttons
-  btBtn.className = 'deck-btn' + (conn ? ' active' : ' coral');
-  btBtn.textContent = conn ? '离开手机（断蓝牙）' : (state.hwOfflineRec ? '回到手机旁（续写）' : '回到手机旁（重连）');
+  if (!state.hwPower) {
+    btBtn.className = 'deck-btn off-muted';
+    btBtn.textContent = '已关机（需先开机）';
+  } else {
+    btBtn.className = 'deck-btn' + (conn ? ' active' : ' coral');
+    btBtn.textContent = conn ? '离开手机（断蓝牙）' : (state.hwOfflineRec ? (state.user.boundSn ? '回到手机旁（续写）' : '靠近手机（先配对）') : (state.user.boundSn ? '回到手机旁（重连）' : '靠近手机（去配对）'));
+  }
   chgBtn.className = 'deck-btn' + (state.hwCharging ? ' active' : '');
   chgBtn.textContent = state.hwCharging ? '⚡ 充电中（拔线）' : 'Type-C 充电';
 
@@ -3439,23 +3648,28 @@ function applyScenario(sc) {
   document.getElementById({ connected: 'simConnected', offline_join: 'simOfflineJoin', disconnected: 'simDisconnected', low_bat: 'simLowBat' }[sc]).classList.add('active');
 
   if (sc === 'offline_join') {
+    if (state.user.loggedIn && !state.user.boundSn) state.user.boundSn = 'SN-8042';
     state.tab = 'translate';
     state.transMode = 'meeting';
     state.meetStep = 1;
+    state.meetIsDemo = false;
     state.recording = true;
     state.meetPaused = false;
     state.recSec = 258;
     startTimers();
     showSnack('检测到领夹麦正在离线录音（04:18），已无缝续接会议实时转写');
   } else if (sc === 'low_bat') {
+    if (state.user.loggedIn && !state.user.boundSn) state.user.boundSn = 'SN-8042';
     showSnack('低电与低存储预警：电量剩 9%，示例存储卡余 2.4 GB');
   } else if (sc === 'disconnected') {
     showSnack('未连接领夹麦：首页已展示配对引导与手机麦体验模式');
   } else {
+    if (state.user.loggedIn && !state.user.boundSn) state.user.boundSn = 'SN-8042';
     showSnack('已自动回连声云译领夹麦（电量 86% · 存储卡余 24.8 GB）');
   }
   syncNavActive();
   renderPhone(true);
+  refreshActiveSheet();
 }
 
 function setTab(t, recFilterOverride) {
@@ -3484,7 +3698,12 @@ function setTransMode(m) {
     openMeetingLeaveConfirm(m);
     return;
   }
-  if (state.recording) stopRecording(true);
+  // FP01.122 UX rule: switching from active bilingual speech to Meeting finishes current utterance first so Meeting always writes SD!
+  if (state.recording && state.transMode === 'bilingual' && m === 'meeting') {
+    stopRecording(false);
+  } else if (state.recording) {
+    stopRecording(true);
+  }
   state.transMode = m;
   renderPhone(true);
 }
@@ -3500,11 +3719,18 @@ function openMeetingLeaveConfirm(targetMode) {
 function startFreshMeeting() {
   state.meetSessionCount++;
   state.meetStep = 1;
+  state.meetIsDemo = false;
   state.meetLines = [
     { ts: '00:00', text: `第 ${state.meetSessionCount} 场新会议已就绪，点击下方按钮或按领夹麦按键开始实时转写。`, flagged: false }
   ];
   renderPhone(true);
   showSnack('已清空画布，准备开始一场新会议');
+}
+function clearDemoMeet() {
+  state.meetIsDemo = false;
+  state.meetLines = [];
+  renderPhone();
+  showSnack('已清空示例预览，点击下方按钮或按麦键立即开始会议记录');
 }
 function swapLanguages() {
   const tmp = state.srcLang; state.srcLang = state.dstLang; state.dstLang = tmp;
@@ -3527,6 +3753,19 @@ function updateLiveClock() {
   if (mc) mc.textContent = (state.meetPaused ? '已暂停 · ' : '录制中 · ') + fmtSec(state.recSec);
   const fc = document.getElementById('floatingMeetClock');
   if (fc) fc.textContent = fmtSec(state.recSec);
+  document.querySelectorAll('.sub-live-meet-clock').forEach(el => { el.textContent = fmtSec(state.recSec); });
+}
+function syncSubLiveBanners() {
+  const html = (state.recording && state.transMode === 'meeting') ? `
+    <button type="button" class="live-meet-pill num" style="margin:8px 14px 0;width:calc(100% - 28px);" onclick="closeSub('subMeeting'); closeSub('subRecordDetail'); closeSub('subOfflineAudio'); setTab('translate');">
+      <span class="live-meet-pill-l"><span class="live-meet-dot"></span><span>会议录音中 · <span class="sub-live-meet-clock">${fmtSec(state.recSec)}</span></span></span>
+      <span>返回会议 ›</span>
+    </button>
+  ` : '';
+  ['subMeetLiveBanner', 'subRecLiveBanner', 'subOffLiveBanner'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = html;
+  });
 }
 function animateWave() {
   const l = document.querySelectorAll('#wLeft .w-bar');
@@ -3556,27 +3795,34 @@ function triggerSpeak(side) {
     return;
   }
   if (state.wipingSd) { showSnack('正在清空存储卡，请稍候完成后再录音'); return; }
-  // P1 recording silently preempts playback (0x23 -> 0x2B -> 0x21) and pauses active download (keeps checkpoint)
+  pauseOfflinePlayerIfRunning();
+  // FP01.122 Dual-Track Concurrency:
+  // 1) Silently preempt playback (firmware auto-arbitrates <= 1.5s)
   if (state.playingTurn || state.hwSpeaking) {
     state.playingTurn = false;
     state.hwSpeaking = false;
     clearTimeout(hwSpeakTimer);
   }
-  const preemptedDl = isConnected() && pauseActiveDownloadsForRecording();
-  // Starting a brand-new meeting after finishing previous one -> reset live transcript canvas cleanly!
-  if (state.transMode === 'meeting' && state.meetStep === 3) {
-    state.meetSessionCount++;
+  // 2) Dual-track vs active download: Meeting (SD write) pauses download & auto-resumes; Bilingual (no SD write) runs silently in parallel!
+  const isMeetingWrite = (state.transMode === 'meeting');
+  const preemptedDl = isConnected() && isMeetingWrite && pauseActiveDownloadsForRecording();
+  // Starting a brand-new meeting after finishing previous one or from demo preview -> reset canvas cleanly!
+  if (isMeetingWrite && (state.meetStep === 3 || state.meetIsDemo)) {
+    if (state.meetStep === 3) state.meetSessionCount++;
+    state.meetIsDemo = false;
     state.meetLines = [
-      { ts: '00:02', text: `第 ${state.meetSessionCount} 场实时会议已开始，正在同步转写并写入领夹麦存储卡…`, flagged: false }
+      { ts: '00:01', text: isConnected()
+        ? `第 ${state.meetSessionCount} 场实时会议已开始，正在同步转写并写入领夹麦存储卡…`
+        : `第 ${state.meetSessionCount} 场手机麦会议已开始，正在实时转写并保存在手机本机…`, flagged: false }
     ];
   }
   state.recording = true;
   state.recSide = side;
   state.recSec = 0;
-  if (state.transMode === 'meeting') state.meetStep = 1;
+  if (isMeetingWrite) state.meetStep = 1;
   startTimers();
   renderPhone();
-  if (preemptedDl) showSnack('录音优先，已暂停离线导入（录完空闲 3 秒自动续传）');
+  if (preemptedDl) showSnack('会议录音优先，已暂停离线导入（录完空闲 3 秒自动续传）');
   else if (!isConnected()) showSnack('手机麦克风收音中（未连麦体验模式），再点一次结束');
 }
 
@@ -3594,12 +3840,14 @@ function cancelRecording() {
 function syncLiveTranslateRecord() {
   const realTurns = state.turns.filter(t => !t.isDemo);
   if (!realTurns.length) return;
-  const recId = 'rec-trans-live';
+  const recId = 'rec-trans-live-' + state.transSessionCount;
   const latest = realTurns[realTurns.length - 1];
+  const now = new Date();
+  const mmdd = `${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${now.toTimeString().slice(0, 5)}`;
   const entry = {
     id: recId,
     kind: 'translate',
-    title: `本次对话 · ${state.srcLang.name} ⇄ ${state.dstLang.name}`,
+    title: `${mmdd} · ${state.srcLang.name} ⇄ ${state.dstLang.name}`,
     meta: `翻译 · ${realTurns.length} 句实时对话`,
     preview: `${latest.src} → ${latest.dst}`,
     hasMap: false,
@@ -3608,6 +3856,14 @@ function syncLiveTranslateRecord() {
   const idx = state.records.findIndex(r => r.id === recId);
   if (idx >= 0) state.records[idx] = entry;
   else state.records.unshift(entry);
+}
+function startNewTranslateSession() {
+  syncLiveTranslateRecord();
+  state.transSessionCount++;
+  state.turns = [];
+  state.selectedTurnId = null;
+  renderPhone(true);
+  showSnack('已归档本次对话至「全部记录」，新会话已就绪');
 }
 
 function syncLiveAiRecord() {
@@ -3636,6 +3892,14 @@ function toggleTypeInput() {
     requestAnimationFrame(() => document.getElementById('typeTransInput')?.focus());
   }
 }
+function toggleTypeDir() {
+  state.typeDir = state.typeDir === 'src' ? 'dst' : 'src';
+  renderPhone();
+  const fromL = state.typeDir === 'src' ? state.srcLang.name : state.dstLang.name;
+  const toL = state.typeDir === 'src' ? state.dstLang.name : state.srcLang.name;
+  showSnack(`打字翻译方向已切为：${fromL} → ${toL}`);
+  requestAnimationFrame(() => document.getElementById('typeTransInput')?.focus());
+}
 
 function submitTypeTranslate() {
   const inp = document.getElementById('typeTransInput');
@@ -3647,21 +3911,37 @@ function submitTypeTranslate() {
   }
   if (state.turns.length && state.turns.every(t => t.isDemo)) state.turns = [];
   const newId = Date.now();
-  const translated = buildTypedTranslation(q, state.srcLang.code, state.dstLang.code);
+  let useDir = state.typeDir;
+  let autoFlipped = false;
+  // Auto-detect pure Latin/foreign text when typing in ZH -> foreign mode
+  const hasCjk = /[\u4e00-\u9fff]/.test(q);
+  const hasLatin = /[A-Za-z]{2,}/.test(q);
+  if (useDir === 'src' && state.srcLang.code === 'ZH' && state.dstLang.code !== 'ZH' && !hasCjk && hasLatin) {
+    useDir = 'dst';
+    autoFlipped = true;
+  } else if (useDir === 'dst' && state.dstLang.code !== 'ZH' && state.srcLang.code === 'ZH' && hasCjk) {
+    useDir = 'src';
+    autoFlipped = true;
+  }
+  const fromCode = useDir === 'src' ? state.srcLang.code : state.dstLang.code;
+  const toCode = useDir === 'src' ? state.dstLang.code : state.srcLang.code;
+  const translated = buildTypedTranslation(q, fromCode, toCode);
   state.turns.push({
     id: newId,
     isDemo: false,
-    side: 'src',
-    dir: `${state.srcLang.code} → ${state.dstLang.code}`,
-    tag: state.autoSpeak ? '键盘输入 · 已播报' : '键盘输入 · 静音仅出字',
+    side: useDir,
+    dir: `${fromCode} → ${toCode}`,
+    tag: autoFlipped
+      ? (state.autoSpeak ? '键盘输入 · 自动识别方向' : '键盘输入 · 自动识别静音')
+      : (state.autoSpeak ? '键盘输入 · 已播报' : '键盘输入 · 静音仅出字'),
     time: '刚刚',
     src: q,
     dst: translated
   });
   state.selectedTurnId = newId;
   syncLiveTranslateRecord();
-  if (state.autoSpeak) playTurnAudio('已翻译并播报输入文本');
-  else showSnack('已翻译为双语文字（静音模式）');
+  if (state.autoSpeak) playTurnAudio(autoFlipped ? `已自动识别为 ${fromCode} → ${toCode} 并播报` : '已翻译并播报输入文本');
+  else showSnack(autoFlipped ? `已自动识别为 ${fromCode} → ${toCode}（静音仅出字）` : '已翻译为双语文字（静音模式）');
   renderPhone(false, true);
   requestAnimationFrame(() => {
     const el = document.getElementById('typeTransInput');
@@ -3684,7 +3964,9 @@ function stopRecording(silent) {
       const pairText = getDemoPairText(side, state.srcLang.code, state.dstLang.code);
       state.turns.push(side === 'src' ? {
         id: newId, isDemo: false, side: 'src', dir: `${state.srcLang.code} → ${state.dstLang.code}`,
-        tag: isConnected() ? (state.autoSpeak ? '领夹收音 · 麦端已播报' : '领夹收音 · 静音仅出字') : '手机体验 · 已译出', time: '刚刚',
+        tag: isConnected()
+          ? (state.autoSpeak ? (state.outputTarget === '领夹麦扬声器' ? '领夹收音 · 麦端已播报' : '领夹收音 · 手机已播报') : '领夹收音 · 静音仅出字')
+          : (state.autoSpeak ? '手机体验 · 已播报' : '手机体验 · 静音仅出字'), time: '刚刚',
         src: pairText.src,
         dst: pairText.dst
       } : {
@@ -3705,10 +3987,11 @@ function stopRecording(silent) {
       state.meetLines.push({ ts: stamp, text: '补充确认：机身离线录音支持 Type-C 直连备份，也会同步出现在 App 统一记录时间轴里。', flagged: false });
       state.meetStep = 3;
       const flaggedCnt = state.meetLines.filter(l => l.flagged).length;
-      const nowStr = new Date().toTimeString().slice(0, 5);
+      const now = new Date();
+      const mmdd = `${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${now.toTimeString().slice(0, 5)}`;
       state.records.unshift({
-        id: 'meet-' + Date.now(), kind: 'meet', title: `12-16 ${nowStr} · 实时会议 #${state.meetSessionCount}`,
-        meta: `会议 · ${stamp}${flaggedCnt ? ` · ★ ${flaggedCnt} 处重点` : ''} · 已存卡`,
+        id: 'meet-' + Date.now(), kind: 'meet', title: `${mmdd} · 实时会议 #${state.meetSessionCount}`,
+        meta: `会议 · ${stamp}${flaggedCnt ? ` · ★ ${flaggedCnt} 处重点` : ''} · ${isConnected() ? '已存卡' : '本机保存'}`,
         preview: state.meetLines[state.meetLines.length - 1].text,
         hasMap: true,
         lines: state.meetLines.map(x => ({ ...x }))
@@ -3739,17 +4022,22 @@ function playTurnAudio(label) {
     state.playingTurn = false;
     if (!state.recording) clearInterval(tickTimer);
     renderPhone();
-    showSnack(label || `已通过${state.outputTarget}朗读`);
+    const outDev = effectiveOutputTarget();
+    showSnack(label ? `${label}（${outDev}）` : `已通过${outDev}朗读`);
   }, 1500);
 }
 
 function openFlip(id) {
   const t = state.turns.find(x => x.id === id) || state.turns[0];
+  if (!t) return;
+  openFlipData(t.src, t.dst, '面对面大字卡 · 声云译');
+}
+function openFlipData(src, dst, badgeTitle) {
   state.flipRotated = false;
-  document.getElementById('flipDst').textContent = t.dst;
-  document.getElementById('flipSrc').textContent = t.src;
+  document.getElementById('flipDst').textContent = dst || '';
+  document.getElementById('flipSrc').textContent = src || '';
   document.getElementById('flipStage').classList.remove('rotated');
-  document.getElementById('flipBadge').textContent = '面对面大字卡 · 声云译';
+  document.getElementById('flipBadge').textContent = badgeTitle || '面对面大字卡 · 声云译';
   document.getElementById('btnFlipRotate').querySelector('span').textContent = '180° 给对方看';
   document.getElementById('flipMask').classList.add('open');
 }
@@ -3785,10 +4073,16 @@ function sendAiPrompt(text, keepFocus) {
         : '好的，已记下你的问题。按领夹麦按键或点右侧麦克风可随时语音打断并继续追问。';
   state.aiMsgs.push({ role: 'ai', text: reply });
   syncLiveAiRecord();
-  hwSpeakPulse(1800);
-  renderPhone(false, true);
-  if (keepFocus) document.getElementById('aiInput')?.focus();
-  showSnack(isConnected() ? `回答已通过${state.outputTarget}播报` : '未连麦：已通过手机扬声器播报');
+  if (state.autoSpeak) {
+    hwSpeakPulse(1800);
+    renderPhone(false, true);
+    if (keepFocus) document.getElementById('aiInput')?.focus();
+    showSnack(isConnected() ? `回答已通过${state.outputTarget}播报` : '未连麦：已通过手机扬声器播报');
+  } else {
+    renderPhone(false, true);
+    if (keepFocus) document.getElementById('aiInput')?.focus();
+    showSnack('静音模式：AI 回复仅展示文字，点卡片「重听」可单次播报');
+  }
 }
 function clearAiMsgs() {
   state.aiMsgs = [];
@@ -3800,15 +4094,16 @@ function clearAiMsgs() {
 function triggerAiVoiceAsk() {
   if (state.wipingSd) { showSnack('正在清空存储卡，请稍候完成后再提问'); return; }
   if (!state.aiListening) {
+    pauseOfflinePlayerIfRunning();
     if (state.playingTurn || state.hwSpeaking) {
       state.playingTurn = false;
       state.hwSpeaking = false;
       clearTimeout(hwSpeakTimer);
     }
-    const preemptedDl = isConnected() && pauseActiveDownloadsForRecording();
+    // FP01.122: AI voice does not write SD -> silently runs in parallel with active download!
     state.aiListening = true;
     renderPhone();
-    showSnack(preemptedDl ? '录音优先，已暂停离线导入（问完空闲 3 秒自动续传）' : '语音打断收音中：请直接说话，再点麦克风发送提问');
+    showSnack(isConnected() ? '领夹麦语音收音中：请直接说话，再点麦克风发送提问' : '手机麦语音收音中：请直接说话，再点麦克风发送提问');
   } else {
     sendAiPrompt('离线录音怎么传回手机并生成会议导图？');
     scheduleAutoResumeDownloads();
@@ -3925,12 +4220,48 @@ function syncSdFile(id) {
   startDownloadNow(f);
 }
 function updateOfflineBadge() {
-  const pending = state.sdFiles.filter(f => f.status !== 'synced').length;
+  const pending = getVisiblePendingSdFiles().length;
   const badge = document.getElementById('offlineBadge');
   badge.textContent = pending;
   badge.style.display = pending > 0 ? 'grid' : 'none';
 }
 
+function importAllPendingSd() {
+  if (!isConnected()) { showSnack('领夹麦未连接，请先开机并连回手机后再导入'); return; }
+  if (state.wipingSd) { showSnack('正在清空存储卡，请稍候'); return; }
+  if (isDeviceRecording()) { showSnack('正在录音中，请先结束录音后再导入'); return; }
+  const targets = state.sdFiles.filter(f => f.status === 'remote' || f.status === 'partial');
+  if (!targets.length) { showSnack('当前所有离线录音均已在导入或队列中'); return; }
+  let added = 0;
+  for (const f of targets) {
+    const busyCount = (activeDownloadingFile() ? 1 : 0) + state.dlQueue.length;
+    if (busyCount >= 5) break;
+    syncSdFile(f.id);
+    added++;
+  }
+  if (added > 0) showSnack(`已自动安排 ${added} 条离线录音顺序导入（上限 5 条）`);
+}
+function openSdFileActions(id) {
+  const f = state.sdFiles.find(x => x.id === id);
+  if (!f) return;
+  const conn = isConnected();
+  const primaryTxt = f.status === 'downloading' ? '暂停当前导入' : (f.status === 'queued' ? '取消排队' : (f.status === 'partial' ? '继续断点导入' : '立即一键导入'));
+  openSheet(`
+    <div class="sheet-head"><h3>离线录音操作</h3><button class="mini-act" onclick="closeSheet()">关闭</button></div>
+    <div class="storage-card">
+      <div style="font-weight:700;margin-bottom:4px;" class="num">离线录音 · ${escHtml(f.time)}（${escHtml(f.dur)}）</div>
+      <div style="font-size:var(--type-label-sm);color:var(--m-ink-muted);">${escHtml(f.size)} · ${escHtml(f.note)}</div>
+    </div>
+    ${f.status !== 'synced'
+      ? (conn
+        ? `<button class="m-btn mint" style="width:100%;" onclick="closeSheet(); syncSdFile('${escHtml(f.id)}')">${primaryTxt}</button>`
+        : `<button class="m-btn mint" style="width:100%;" onclick="openPairingSheet()">连接领夹麦以继续导入</button>`)
+      : `<button class="m-btn mint" style="width:100%;" onclick="closeSheet(); openOfflineFile('${escHtml(f.id)}')">听原声 / 区分说话人转写</button>`}
+    ${conn
+      ? `<button class="m-btn soft-coral" style="width:100%;" onclick="closeSheet(); confirmDeleteSdFile('${escHtml(f.id)}')">从存储卡永久删除该录音</button>`
+      : `<div style="text-align:center;font-size:var(--type-label-sm);color:var(--m-ink-muted);">未连接领夹麦时不可远程删除存储卡文件</div>`}
+  `);
+}
 function openMeetDetail(recId, tab) {
   const rec = state.records.find(r => r.id === recId) || state.records[0];
   state.activeMeetRecId = rec.id;
@@ -3940,11 +4271,13 @@ function openMeetDetail(recId, tab) {
   document.getElementById('subMeetTitle').textContent = rec.title;
   document.getElementById('subMeetMeta').textContent = rec.meta;
   document.getElementById('subMeeting').classList.add('open');
+  syncSubLiveBanners();
   renderMeetDetailBody();
 }
 function confirmDeleteSdFile(id) {
   const f = state.sdFiles.find(x => x.id === id);
   if (!f) return;
+  if (!isConnected()) { showSnack('领夹麦未连接，请先开机并连回手机后再清理存储卡'); return; }
   if (state.wipingSd) { showSnack('正在清空存储卡，请稍候'); return; }
   if (isDeviceRecording()) { showSnack('正在录音中，请先结束录音后再清理存储卡'); return; }
   const isBusy = f.status === 'downloading' || f.status === 'queued';
@@ -3962,6 +4295,7 @@ function confirmDeleteSdFile(id) {
   `, true);
 }
 function executeDeleteSdFile(id) {
+  if (!isConnected()) { closeSheet(); showSnack('领夹麦已断开，删除存储卡文件操作已取消'); return; }
   if (state.wipingSd || isDeviceRecording()) return;
   closeSheet();
   clearInterval(dlTimers[id]); delete dlTimers[id];
@@ -3985,13 +4319,31 @@ function openRecordDetail(recId) {
   const body = document.getElementById('subRecBody');
   if (rec.kind === 'translate') {
     const items = rec.turns || [{ dir: 'ZH → EN', time: '记录', src: rec.preview, dst: '已归档双语译文记录' }];
-    body.innerHTML = items.map(t => `
+    body.innerHTML = items.map((t, idx) => {
+      const isStarred = state.savedPhrases.some(p => p.src === t.src);
+      return `
       <div class="turn-card">
-        <div class="turn-meta num"><span class="dir-pill">${escHtml(t.dir)}</span><span>${escHtml(t.time)}</span></div>
+        <div class="turn-meta num">
+          <span class="dir-pill">${escHtml(t.dir)}</span>
+          <span class="turn-meta-r">
+            <span>${escHtml(t.time)}</span>
+            <button type="button" class="card-speak-btn" onclick="playTurnAudio('正在重听历史译文')" aria-label="重听本句">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+            </button>
+          </span>
+        </div>
         <div class="turn-src">${escHtml(t.src)}</div>
         <div class="turn-dst">${escHtml(t.dst)}</div>
+        <div class="turn-actions">
+          <div class="act-row">
+            <button class="mini-act" onclick="copyHistTurn('${escHtml(rec.id)}', ${idx})">复制</button>
+            <button class="mini-act ${isStarred ? 'mint' : ''}" onclick="toggleSaveHistPhrase('${escHtml(rec.id)}', ${idx})">${isStarred ? '★ 已收藏' : '☆ 收藏'}</button>
+          </div>
+          <button class="mini-act" onclick="openFlipHistTurn('${escHtml(rec.id)}', ${idx})">全屏给对方看</button>
+        </div>
       </div>
-    `).join('');
+    `;
+    }).join('');
   } else {
     const msgs = rec.aiMsgs || [{ role: 'ai', text: rec.preview }];
     body.innerHTML = msgs.map(m => `
@@ -4002,6 +4354,34 @@ function openRecordDetail(recId) {
     `).join('');
   }
   document.getElementById('subRecordDetail').classList.add('open');
+  syncSubLiveBanners();
+}
+function copyHistTurn(recId, idx) {
+  const rec = state.records.find(r => r.id === recId);
+  const t = rec?.turns?.[idx];
+  if (!t) return;
+  navigator.clipboard?.writeText(t.dst).catch(() => {});
+  showSnack('已复制该句译文');
+}
+function toggleSaveHistPhrase(recId, idx) {
+  const rec = state.records.find(r => r.id === recId);
+  const t = rec?.turns?.[idx];
+  if (!t) return;
+  const exists = state.savedPhrases.some(p => p.src === t.src);
+  if (exists) {
+    state.savedPhrases = state.savedPhrases.filter(p => p.src !== t.src);
+    showSnack('已移出「常用短语」');
+  } else {
+    state.savedPhrases.unshift({ id: 'sp-' + Date.now(), src: t.src, dst: t.dst, dir: t.dir });
+    showSnack('★ 已收藏到「常用短语」');
+  }
+  openRecordDetail(recId);
+}
+function openFlipHistTurn(recId, idx) {
+  const rec = state.records.find(r => r.id === recId);
+  const t = rec?.turns?.[idx];
+  if (!t) return;
+  openFlipData(t.src, t.dst, '历史译文大字卡 · 声云译');
 }
 
 function copyRecordDetail() {
@@ -4173,7 +4553,7 @@ function toggleSummaryRead() {
     return;
   }
   hwSpeakPulse(1800);
-  showSnack(`正在通过${state.outputTarget}朗读会议思维导图（不关闭当前页面）`);
+  showSnack(`正在通过${effectiveOutputTarget()}朗读会议思维导图（不关闭当前页面）`);
 }
 
 function getActiveOffFile() {
@@ -4209,9 +4589,59 @@ function openOfflineFile(fileId) {
   seek.value = 23;
   updateOffSeek(23);
   document.getElementById('swDiarize').classList.toggle('on', state.diarizeOn);
-  document.getElementById('btnOffPlay').querySelector('span').textContent = '播放离线录音';
+  document.getElementById('btnOffPlay').querySelector('span').textContent = '播放原声';
+  const rateBtn = document.getElementById('btnOffRate');
+  if (rateBtn) { rateBtn.textContent = state.offRate.toFixed(1) + '×'; rateBtn.classList.toggle('active', state.offRate !== 1.0); }
+  const langEl = document.getElementById('offLangVal');
+  if (langEl) langEl.textContent = state.offLang.name;
   renderOfflineAsrState(f);
   document.getElementById('subOfflineAudio').classList.add('open');
+  syncSubLiveBanners();
+}
+function syncOffSeekUI() {
+  const f = getActiveOffFile();
+  const totalSec = f ? (f.durSec || 1105) : 1105;
+  const pct = Math.min(100, Math.max(0, Math.round((state.offSeekSec / totalSec) * 100)));
+  const seekEl = document.getElementById('offSeek');
+  if (seekEl) seekEl.value = pct;
+  const cl = document.getElementById('offPlayClock');
+  const cur = document.getElementById('offCur');
+  if (cl) cl.textContent = fmtSec(state.offSeekSec);
+  if (cur) cur.textContent = fmtSec(state.offSeekSec);
+}
+function skipOffAudio(deltaSec) {
+  const f = getActiveOffFile();
+  const totalSec = f ? (f.durSec || 1105) : 1105;
+  state.offSeekSec = Math.min(totalSec, Math.max(0, state.offSeekSec + deltaSec));
+  syncOffSeekUI();
+  showSnack(deltaSec < 0 ? `已后退 ${Math.abs(deltaSec)} 秒（${fmtSec(state.offSeekSec)}）` : `已快进 ${deltaSec} 秒（${fmtSec(state.offSeekSec)}）`);
+}
+function cycleOffRate() {
+  const rates = [1.0, 1.5, 2.0];
+  state.offRate = rates[(rates.indexOf(state.offRate) + 1) % rates.length];
+  const rateBtn = document.getElementById('btnOffRate');
+  if (rateBtn) { rateBtn.textContent = state.offRate.toFixed(1) + '×'; rateBtn.classList.toggle('active', state.offRate !== 1.0); }
+  if (state.offPlaying) {
+    startOffPlayTicker();
+  }
+  showSnack(`离线原声播放倍速：${state.offRate.toFixed(1)}×`);
+}
+function startOffPlayTicker() {
+  const f = getActiveOffFile();
+  const totalSec = f ? (f.durSec || 1105) : 1105;
+  clearInterval(offPlayTimer);
+  const stepMs = Math.max(250, Math.round(1000 / state.offRate));
+  offPlayTimer = setInterval(() => {
+    if (!state.offPlaying) { clearInterval(offPlayTimer); return; }
+    state.offSeekSec = Math.min(totalSec, state.offSeekSec + 1);
+    syncOffSeekUI();
+    if (state.offSeekSec >= totalSec) {
+      state.offPlaying = false;
+      clearInterval(offPlayTimer);
+      const btn = document.getElementById('btnOffPlay');
+      if (btn) btn.querySelector('span').textContent = '重新播放';
+    }
+  }, stepMs);
 }
 function updateOffSeek(v) {
   const f = getActiveOffFile();
@@ -4222,30 +4652,12 @@ function updateOffSeek(v) {
   document.getElementById('offCur').textContent = fmtSec(sec);
 }
 function toggleOffPlay() {
-  const f = getActiveOffFile();
-  const totalSec = f ? (f.durSec || 1105) : 1105;
   state.offPlaying = !state.offPlaying;
-  document.getElementById('btnOffPlay').querySelector('span').textContent = state.offPlaying ? '暂停播放' : '播放离线录音';
+  document.getElementById('btnOffPlay').querySelector('span').textContent = state.offPlaying ? '暂停播放' : '播放原声';
   clearInterval(offPlayTimer);
   if (state.offPlaying) {
-    showSnack('正在通过手机扬声器回放离线 Ogg 原声（不占蓝牙录音通道）');
-    offPlayTimer = setInterval(() => {
-      if (!state.offPlaying) { clearInterval(offPlayTimer); return; }
-      state.offSeekSec = Math.min(totalSec, state.offSeekSec + 1);
-      const pct = Math.min(100, Math.round((state.offSeekSec / totalSec) * 100));
-      const seekEl = document.getElementById('offSeek');
-      if (seekEl) seekEl.value = pct;
-      const cl = document.getElementById('offPlayClock');
-      const cur = document.getElementById('offCur');
-      if (cl) cl.textContent = fmtSec(state.offSeekSec);
-      if (cur) cur.textContent = fmtSec(state.offSeekSec);
-      if (state.offSeekSec >= totalSec) {
-        state.offPlaying = false;
-        clearInterval(offPlayTimer);
-        const btn = document.getElementById('btnOffPlay');
-        if (btn) btn.querySelector('span').textContent = '重新播放';
-      }
-    }, 1000);
+    showSnack(`正在以 ${state.offRate.toFixed(1)}× 通过手机扬声器回放离线原声（不占蓝牙通道）`);
+    startOffPlayTicker();
   } else {
     showSnack('已暂停播放');
   }
@@ -4279,18 +4691,25 @@ function openOfflineSummary() {
 }
 
 /* BottomSheets & Modals */
-function openSheet(html, centered) {
+function openSheet(html, centered, sheetId) {
   const mask = document.getElementById('sheetMask');
   const box = document.getElementById('sheetContent');
+  state.activeSheet = sheetId || null;
   mask.classList.toggle('center', !!centered);
   box.classList.toggle('dialog', !!centered);
   box.innerHTML = (centered ? '' : '<div class="drag-bar"></div>') + html;
   mask.classList.add('open');
 }
-function closeSheet() { document.getElementById('sheetMask').classList.remove('open'); }
+function closeSheet() {
+  state.activeSheet = null;
+  document.getElementById('sheetMask').classList.remove('open');
+}
 
-function openLangSheet(isSrc) {
-  const cur = isSrc ? state.srcLang.code : state.dstLang.code;
+function openLangSheet(mode) {
+  const isOffline = (mode === 'offline');
+  const isSrc = (mode === true);
+  const modeArg = isOffline ? "'offline'" : String(isSrc);
+  const cur = isOffline ? state.offLang.code : (isSrc ? state.srcLang.code : state.dstLang.code);
   const pinned = LANGS.filter(l => l.pin);
   const others = LANGS.filter(l => !l.pin);
   const pairHtml = state.recentPairs.map(([a, b]) => {
@@ -4300,20 +4719,22 @@ function openLangSheet(isSrc) {
     return `<button class="m-chip ${isAct?'active':''}" onclick="pickLangPair('${a}','${b}')">${la.name} ⇄ ${lb.name}</button>`;
   }).join('');
   openSheet(`
-    <div class="sheet-head"><h3>${isSrc ? '选择我方语种' : '选择对方语种'}</h3><button class="mini-act" onclick="closeSheet()">关闭</button></div>
+    <div class="sheet-head"><h3>${isOffline ? '选择离线转写语种' : (isSrc ? '选择我方语种' : '选择对方语种')}</h3><button class="mini-act" onclick="closeSheet()">关闭</button></div>
     <div class="search-wrap">
       <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/></svg>
-      <input class="m-search" placeholder="搜索 103 种语言…" oninput="filterLangSheet(this.value, ${isSrc})" />
+      <input class="m-search" placeholder="搜索 103 种语言…" oninput="filterLangSheet(this.value, ${modeArg})" />
     </div>
-    <div style="font-size:var(--type-label-md);color:var(--m-ink-muted);font-weight:700;">最近常用组合（点一下同时切两边）</div>
-    <div class="chip-row">${pairHtml}</div>
+    ${isOffline ? '' : `
+      <div style="font-size:var(--type-label-md);color:var(--m-ink-muted);font-weight:700;">最近常用组合（点一下同时切两边）</div>
+      <div class="chip-row">${pairHtml}</div>
+    `}
     <div style="font-size:var(--type-label-md);color:var(--m-ink-muted);font-weight:700;margin-top:4px;">常用单语种</div>
     <div class="chip-row">
-      ${pinned.map(l => `<button class="m-chip ${l.code===cur?'active':''}" onclick="pickLang('${l.code}', ${isSrc})">${l.name} · ${l.code}</button>`).join('')}
+      ${pinned.map(l => `<button class="m-chip ${l.code===cur?'active':''}" onclick="pickLang('${l.code}', ${modeArg})">${l.name} · ${l.code}</button>`).join('')}
     </div>
     <div style="font-size:var(--type-label-md);color:var(--m-ink-muted);font-weight:700;margin-top:4px;">更多语种</div>
     <div id="langOthers" class="group-card">
-      ${others.map(l => `<div class="set-row" onclick="pickLang('${l.code}', ${isSrc})"><span>${l.name}</span><span class="set-val num">${l.code}</span></div>`).join('')}
+      ${others.map(l => `<div class="set-row" onclick="pickLang('${l.code}', ${modeArg})"><span>${l.name}</span><span class="set-val num">${l.code}</span></div>`).join('')}
     </div>
   `);
 }
@@ -4329,16 +4750,26 @@ function pickLangPair(a, b) {
   renderPhone();
   showSnack(`已一键切换语言对：${la.name} ⇄ ${lb.name}`);
 }
-function filterLangSheet(q, isSrc) {
+function filterLangSheet(q, mode) {
   const kw = q.trim().toLowerCase();
+  const modeArg = mode === 'offline' ? "'offline'" : String(!!mode);
   const list = LANGS.filter(l => l.name.toLowerCase().includes(kw) || l.code.toLowerCase().includes(kw));
   document.getElementById('langOthers').innerHTML = list.map(l =>
-    `<div class="set-row" onclick="pickLang('${l.code}', ${isSrc})"><span>${l.name}</span><span class="set-val num">${l.code}</span></div>`
+    `<div class="set-row" onclick="pickLang('${l.code}', ${modeArg})"><span>${l.name}</span><span class="set-val num">${l.code}</span></div>`
   ).join('') || '<div style="padding:12px 0;font-size:var(--type-label-md);color:var(--m-ink-muted);">未找到匹配语种</div>';
 }
-function pickLang(code, isSrc) {
+function pickLang(code, mode) {
   const found = LANGS.find(l => l.code === code);
   if (!found) return;
+  if (mode === 'offline') {
+    state.offLang = found;
+    const lv = document.getElementById('offLangVal');
+    if (lv) lv.textContent = found.name;
+    closeSheet();
+    showSnack(`离线转写识别语种已切换为：${found.name}`);
+    return;
+  }
+  const isSrc = !!mode;
   let swapped = false;
   if (isSrc) {
     if (code === state.dstLang.code) {
@@ -4400,13 +4831,51 @@ function copyAllDialogue() {
   showSnack('已复制整段双语记录，可直接粘贴发微信/邮件');
 }
 
+function togglePhraseForm() {
+  state.phraseFormOpen = !state.phraseFormOpen;
+  openPhrasesSheet();
+  if (state.phraseFormOpen) requestAnimationFrame(() => document.getElementById('newPhraseSrc')?.focus());
+}
+function addCustomPhrase() {
+  const srcEl = document.getElementById('newPhraseSrc');
+  const dstEl = document.getElementById('newPhraseDst');
+  const src = (srcEl?.value || '').trim();
+  if (!src) { showSnack('请先输入要收藏的原文短语'); srcEl?.focus(); return; }
+  const dst = (dstEl?.value || '').trim() || buildTypedTranslation(src, state.srcLang.code, state.dstLang.code);
+  state.savedPhrases.unshift({ id: 'sp-' + Date.now(), src, dst, dir: `${state.srcLang.code} → ${state.dstLang.code}` });
+  state.phraseFormOpen = false;
+  openPhrasesSheet();
+  showSnack('★ 已新增并收藏至常用短语');
+}
+function removeSavedPhrase(id) {
+  state.savedPhrases = state.savedPhrases.filter(p => p.id !== id);
+  openPhrasesSheet();
+  renderPhone();
+  showSnack('已从常用短语中移除');
+}
 function openPhrasesSheet() {
   openSheet(`
-    <div class="sheet-head"><h3>常用短语（点一下直接播报）</h3><button class="mini-act" onclick="closeSheet()">关闭</button></div>
+    <div class="sheet-head">
+      <h3>常用短语（点一下播报）</h3>
+      <div style="display:inline-flex;gap:6px;">
+        <button class="mini-act mint" onclick="togglePhraseForm()">${state.phraseFormOpen ? '收起' : '+ 新增'}</button>
+        <button class="mini-act" onclick="state.phraseFormOpen=false; closeSheet()">关闭</button>
+      </div>
+    </div>
+    ${state.phraseFormOpen ? `
+      <div class="storage-card" style="display:flex;flex-direction:column;gap:8px;border:1px solid var(--d-mint-soft);">
+        <input id="newPhraseSrc" class="m-search" style="padding-left:12px;background:var(--m-surface-soft);" placeholder="输入常用原文（如：请帮我开具发票）…" />
+        <input id="newPhraseDst" class="m-search" style="padding-left:12px;background:var(--m-surface-soft);" placeholder="译文（留空则自动按 ${state.srcLang.code}→${state.dstLang.code} 生成）" onkeydown="if(event.key==='Enter') addCustomPhrase()" />
+        <button class="m-btn mint" style="width:100%;min-height:42px;" onclick="addCustomPhrase()">保存至常用短语</button>
+      </div>
+    ` : ''}
     <div style="display:flex;flex-direction:column;gap:10px;">
       ${state.savedPhrases.map(p => `
         <div class="storage-card" style="display:flex;flex-direction:column;gap:6px;">
-          <div style="font-size:var(--type-label-sm);color:var(--d-mint);font-weight:700;">${escHtml(p.dir)}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:var(--type-label-sm);color:var(--d-mint);font-weight:700;">${escHtml(p.dir)}</span>
+            <button type="button" class="demo-clear-btn" style="color:var(--d-coral-ink);" onclick="removeSavedPhrase('${escHtml(p.id)}')">删除</button>
+          </div>
           <div style="font-size:var(--type-label-md);color:var(--m-ink-sub);">${escHtml(p.src)}</div>
           <div style="font-size:var(--type-body-md);font-weight:700;color:var(--m-ink);">${escHtml(p.dst)}</div>
           <div style="display:flex;gap:8px;margin-top:4px;">
@@ -4414,7 +4883,7 @@ function openPhrasesSheet() {
             <button class="mini-act" onclick="openFlipPhrase('${escHtml(p.id)}')">全屏给对方看</button>
           </div>
         </div>
-      `).join('') || '<div class="storage-card" style="text-align:center;color:var(--m-ink-muted);">暂无收藏短语，点任意对话卡片「收藏」即可加入</div>'}
+      `).join('') || '<div class="storage-card" style="text-align:center;color:var(--m-ink-muted);">暂无收藏短语，点右上「+ 新增」或对话卡片「☆ 收藏」加入</div>'}
     </div>
   `);
 }
@@ -4435,6 +4904,7 @@ function openStorageSheet() {
   const freeGb = freeStorageGb();
   const usedPct = Math.round(((32 - freeGb) / 32) * 100);
   const approxHrs = Math.round((freeGb * 1024) / 13);
+  const pendingFiles = conn ? state.sdFiles.filter(f => f.status !== 'synced') : [];
   const syncedFiles = state.sdFiles.filter(f => f.status === 'synced');
   openSheet(`
     <div class="sheet-head"><h3>领夹麦存储卡管理</h3><button class="mini-act" onclick="closeSheet()">关闭</button></div>
@@ -4444,14 +4914,26 @@ function openStorageSheet() {
         <span class="st-val num">${conn ? `余 ${freeGb} GB（示例 32GB 卡）` : '未连麦'}</span>
       </div>
       <div class="bar-track"><div class="bar-fill ${usedPct > 85 ? 'low' : ''}" style="width:${conn ? usedPct : 0}%;"></div></div>
-      <div class="st-note num">${conn ? `按 Opus ~13MB/h 换算，约可离线独立录音 ${approxHrs.toLocaleString()} 小时 · 关屏按麦键即存` : '连接领夹麦后可读取存储卡；也可插 Type-C 直连电脑拷贝'}</div>
+      <div class="st-note num">${conn ? `按 Opus ~13MB/h 换算，约可离线独立录音 ${approxHrs.toLocaleString()} 小时 · 关屏按麦键即存` : '连接领夹麦后可读取存储卡与清理文件；也可插 Type-C 直连电脑拷贝'}</div>
+      ${conn && state.autoPausedDlId ? '<div style="margin-top:6px;font-size:var(--type-label-sm);color:var(--d-coral-ink);font-weight:700;">● 1 条离线导入已因会议写卡暂停，散会空闲 3 秒后自动续传</div>' : ''}
       <div class="otg-line">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="4" y="6" width="16" height="12" rx="2"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="16" y1="10" x2="16" y2="14"/></svg>
         <span>支持 Type-C 连电脑当随身 U 盘直接导出原声</span>
       </div>
     </div>
+    ${conn && pendingFiles.length ? `
+      <div style="font-size:var(--type-label-md);color:var(--m-ink-muted);font-weight:700;">待导入离线录音（支持单条安全删除）</div>
+      <div class="group-card">
+        ${pendingFiles.map(f => `
+          <div class="set-row">
+            <div onclick="closeSheet(); syncSdFile('${f.id}')" style="flex:1;"><strong>${escHtml(f.time)} · ${escHtml(f.dur)}</strong><div style="font-size:var(--type-label-sm);color:var(--m-ink-muted);">${escHtml(f.size)} · ${f.status==='partial'?'已收 '+f.pct+'%':'仅在麦端'}</div></div>
+            <button class="mini-act coral" onclick="closeSheet(); confirmDeleteSdFile('${f.id}')">删除</button>
+          </div>
+        `).join('')}
+      </div>
+    ` : ''}
     ${syncedFiles.length ? `
-      <div style="font-size:var(--type-label-md);color:var(--m-ink-muted);font-weight:700;">已同步原声音频（点开回听或区分说话人转写）</div>
+      <div style="font-size:var(--type-label-md);color:var(--m-ink-muted);font-weight:700;">已同步至手机的原声（断麦也可离线回听）</div>
       <div class="group-card">
         ${syncedFiles.map(f => `
           <div class="set-row" onclick="closeSheet(); openOfflineFile('${f.id}')">
@@ -4461,8 +4943,10 @@ function openStorageSheet() {
         `).join('')}
       </div>
     ` : ''}
-    ${state.sdFiles.length > 0 ? `<button class="m-btn soft-coral" style="width:100%;" onclick="confirmWipeSd()">清空领夹麦存储卡录音</button>` : '<div style="text-align:center;font-size:var(--type-label-md);color:var(--m-ink-muted);">存储卡中暂无离线录音文件</div>'}
-  `);
+    ${conn
+      ? (state.sdFiles.length > 0 ? `<button class="m-btn soft-coral" style="width:100%;" onclick="confirmWipeSd()">清空领夹麦存储卡录音</button>` : '<div style="text-align:center;font-size:var(--type-label-md);color:var(--m-ink-muted);">存储卡中暂无离线录音文件</div>')
+      : `<button class="m-btn mint" style="width:100%;" onclick="openPairingSheet()">连接领夹麦以管理存储卡</button>`}
+  `, false, 'storage');
 }
 
 function openVoiceSheet() {
@@ -4493,7 +4977,30 @@ function pickVoice(id) {
   renderPhone();
 }
 
+function rescanPairingSheet() {
+  openPairingSheet();
+  showSnack(state.hwPower ? '已扫描到附近领夹麦（SN-8042）' : '未扫描到设备：请先将左侧 3D 领夹麦侧边电源开关拨至 ON');
+}
 function openPairingSheet() {
+  const deviceListHtml = state.hwPower ? `
+    <div class="group-card">
+      <div class="set-row" onclick="closeSheet(); connectAndBindDevice();">
+        <div>
+          <div style="font-weight:700;">SoniTalk 翻译领夹麦（SN-8042）</div>
+          <div class="num" style="font-size:var(--type-label-sm);color:var(--m-ink-muted);">信号极佳 · 支持离线存储卡录音（示例 32GB）</div>
+        </div>
+        <span class="state-tag mint">${isConnected() && (!state.user.loggedIn || state.user.boundSn) ? '已连接' : (state.user.loggedIn && !state.user.boundSn ? '连接并绑定' : '一键连接')}</span>
+      </div>
+    </div>
+  ` : `
+    <div class="storage-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px dashed var(--m-outline);">
+      <div style="min-width:0;">
+        <div style="font-weight:700;font-size:var(--type-body-md);color:var(--m-ink);margin-bottom:3px;">暂未扫描到附近领夹麦</div>
+        <div style="font-size:var(--type-label-sm);color:var(--m-ink-muted);line-height:1.5;">领夹麦当前已关机，无蓝牙信号。请先将左侧 3D 机身电源开关拨至 <strong>ON</strong>，开机后列表将自动发现设备。</div>
+      </div>
+      <button type="button" class="mini-act" onclick="rescanPairingSheet()">重新扫描</button>
+    </div>
+  `;
   openSheet(`
     <div class="sheet-head"><h3>连接声云译领夹麦</h3><button class="mini-act" onclick="closeSheet()">关闭</button></div>
     <div class="hw-hero" style="display:flex;gap:12px;align-items:center;">
@@ -4505,17 +5012,9 @@ function openPairingSheet() {
         保持领夹麦靠近手机；未连手机时按录音键也可直接离线存卡。
       </div>
     </div>
-    <div class="group-card">
-      <div class="set-row" onclick="closeSheet(); applyScenario('connected');">
-        <div>
-          <div style="font-weight:700;">SoniTalk 翻译领夹麦（SN-8042）</div>
-          <div class="num" style="font-size:var(--type-label-sm);color:var(--m-ink-muted);">信号极佳 · 支持离线存储卡录音（示例 32GB）</div>
-        </div>
-        <span class="state-tag mint">一键连接</span>
-      </div>
-    </div>
-    <button class="m-btn soft-coral" style="width:100%;" onclick="closeSheet(); applyScenario('disconnected');">暂不连接，用手机麦克风先体验</button>
-  `);
+    ${deviceListHtml}
+    <button class="m-btn soft-coral" style="width:100%;" onclick="closeSheet(); if(!state.hwPower){ state.scenario='disconnected'; renderPhone(); } else { applyScenario('disconnected'); }">暂不连接，用手机麦克风先体验</button>
+  `, false, 'pairing');
 }
 
 function openPrivacyGate() {
@@ -4534,12 +5033,213 @@ function openPrivacyGate() {
   `, true);
 }
 
+/* ==================== USER ACCOUNT & SMS LOGIN SYSTEM ==================== */
+function maskPhone(p) {
+  const s = String(p || '').replace(/\D/g, '');
+  return s.length === 11 ? `${s.slice(0, 3)}****${s.slice(7)}` : (s || '138****8042');
+}
+function openLoginSheet() {
+  const cd = state.user.smsCountdown;
+  openSheet(`
+    <div class="sheet-head"><h3>手机号短信登录</h3><button class="mini-act" onclick="closeSheet()">关闭</button></div>
+    <div style="font-size:var(--type-label-md);color:var(--m-ink-sub);line-height:1.55;">
+      未注册手机号验证后将自动创建账号；登录后自动云同步翻译记录、会议脑图与常用短语，支持绑定领夹麦激活云端额度。
+    </div>
+    <div class="sms-field">
+      <span class="sms-prefix num">+86</span>
+      <input id="smsPhoneInput" class="sms-input num" type="tel" maxlength="11" value="${escHtml(state.user.rawPhone || '13800138042')}" placeholder="请输入 11 位手机号" />
+    </div>
+    <div class="sms-field">
+      <input id="smsCodeInput" class="sms-input num" type="text" maxlength="6" placeholder="输入 6 位短信验证码（演示 884210）" onkeydown="if(event.key==='Enter') submitSmsLogin()" />
+      <button type="button" id="btnSendSms" class="sms-code-btn num" ${cd > 0 ? 'disabled' : ''} onclick="sendSmsCode()">${cd > 0 ? cd + 's 重发' : '获取验证码'}</button>
+    </div>
+    <label class="agree-row">
+      <input type="checkbox" id="smsAgreeChk" checked />
+      <span>我已阅读并同意 <button type="button" class="link-inline" onclick="event.preventDefault(); showSnack('正在打开《声云译用户服务协议》')">《用户协议》</button> 与 <button type="button" class="link-inline" onclick="event.preventDefault(); showSnack('正在打开《声云译隐私保护政策》')">《隐私政策》</button></span>
+    </label>
+    <button class="m-btn mint" style="width:100%;" onclick="submitSmsLogin()">登录 / 注册</button>
+    <button class="m-btn outlined" style="width:100%;" onclick="closeSheet(); showSnack('游客体验模式：可直接用手机麦体验翻译与 AI 问答')">暂不登录，先游客体验</button>
+  `);
+}
+function sendSmsCode() {
+  const phone = (document.getElementById('smsPhoneInput')?.value || '').replace(/\D/g, '');
+  if (!/^1\d{10}$/.test(phone)) {
+    showSnack('请输入正确的 11 位中国大陆手机号');
+    document.getElementById('smsPhoneInput')?.focus();
+    return;
+  }
+  state.user.rawPhone = phone;
+  state.user.smsSentCode = '884210';
+  state.user.smsCountdown = 60;
+  clearInterval(smsTimer);
+  const codeInp = document.getElementById('smsCodeInput');
+  if (codeInp && !codeInp.value) codeInp.value = '884210';
+  const syncBtn = () => {
+    const b = document.getElementById('btnSendSms');
+    if (!b) return;
+    b.disabled = state.user.smsCountdown > 0;
+    b.textContent = state.user.smsCountdown > 0 ? `${state.user.smsCountdown}s 重发` : '获取验证码';
+  };
+  syncBtn();
+  smsTimer = setInterval(() => {
+    state.user.smsCountdown = Math.max(0, state.user.smsCountdown - 1);
+    syncBtn();
+    if (state.user.smsCountdown === 0) clearInterval(smsTimer);
+  }, 1000);
+  showSnack(`【声云译】短信验证码 884210 已发送至 ${maskPhone(phone)}（5 分钟有效）`);
+}
+function submitSmsLogin() {
+  const phone = (document.getElementById('smsPhoneInput')?.value || '').replace(/\D/g, '');
+  const code = (document.getElementById('smsCodeInput')?.value || '').trim();
+  const agreed = document.getElementById('smsAgreeChk')?.checked;
+  if (!/^1\d{10}$/.test(phone)) { showSnack('请输入正确的 11 位手机号'); return; }
+  if (!/^\d{4,6}$/.test(code)) { showSnack('请输入 6 位短信验证码（点右侧「获取验证码」可自动填入演示码）'); return; }
+  if (!agreed) { showSnack('请先勾选同意《用户协议》与《隐私政策》'); return; }
+  clearInterval(smsTimer);
+  state.user.smsCountdown = 0;
+  state.user.loggedIn = true;
+  state.user.rawPhone = phone;
+  state.user.phone = maskPhone(phone);
+  // Newly logged-in account starts with clip-on mic unbound & Bluetooth detached until explicitly paired/bound
+  stopRecording(true);
+  pauseAllDownloadsForDisconnect('切换账号已暂停导入');
+  state.user.boundSn = '';
+  state.scenario = 'disconnected';
+  ['simConnected', 'simOfflineJoin', 'simDisconnected', 'simLowBat'].forEach(id => document.getElementById(id).classList.remove('active'));
+  document.getElementById('simDisconnected').classList.add('active');
+  closeSheet();
+  renderPhone();
+  showSnack(`登录成功（${state.user.phone}），当前暂未绑定领夹麦`);
+}
+function connectAndBindDevice() {
+  if (!state.hwPower) {
+    showSnack('领夹麦已关机：请先将左侧 3D 领夹麦电源拨至 ON 开机');
+    openPairingSheet();
+    return;
+  }
+  if (isConnected()) {
+    if (state.user.loggedIn && !state.user.boundSn) {
+      state.user.boundSn = 'SN-8042';
+      renderPhone();
+      showSnack('已将当前连接的领夹麦 SN-8042 绑定至账号');
+    } else {
+      showSnack('当前领夹麦已连接（SN-8042）');
+    }
+    return;
+  }
+  if (state.hwOfflineRec) {
+    stopHwOfflineRec(true);
+  }
+  applyScenario('connected');
+  if (state.user.loggedIn) {
+    state.user.boundSn = 'SN-8042';
+    renderPhone();
+    showSnack(`已连接并绑定领夹麦 SN-8042（电量 ${batteryVal()}%）`);
+  }
+}
+function reconnectBoundDevice() {
+  if (!state.hwPower) {
+    showSnack('领夹麦已关机：请先将左侧 3D 领夹麦电源开关拨至 ON 开机');
+    return;
+  }
+  applyScenario('connected');
+}
+function bindCurrentDevice() {
+  if (!state.user.loggedIn) { openLoginSheet(); return; }
+  if (!isConnected()) { openPairingSheet(); return; }
+  state.user.boundSn = 'SN-8042';
+  renderPhone();
+  showSnack('已将领夹麦 SN-8042 绑定至当前账号，云端额度已激活');
+}
+function openAccountSheet() {
+  if (!state.user.loggedIn) { openLoginSheet(); return; }
+  openSheet(`
+    <div class="sheet-head"><h3>账号与硬件绑定</h3><button class="mini-act" onclick="closeSheet()">关闭</button></div>
+    <div class="group-card">
+      <div class="set-row"><span>当前手机号</span><span class="set-val num">${escHtml(state.user.phone)}</span></div>
+      <div class="set-row">
+        <span>已绑定领夹麦</span>
+        <span class="set-val num" style="color:${state.user.boundSn ? 'var(--d-mint)' : 'var(--m-ink-muted)'};">${state.user.boundSn ? state.user.boundSn + '（云额度已激活）' : '暂未绑定'}</span>
+      </div>
+      <div class="set-row" onclick="state.user.cloudSync=!state.user.cloudSync; openAccountSheet(); renderPhone(); showSnack(state.user.cloudSync ? '已开启云端同步（换机自动拉取记录与常用短语）' : '已关闭云同步（仅保存在本机）');">
+        <span>记录与短语云同步</span>
+        ${M3_SWITCH(state.user.cloudSync, '记录与短语云同步')}
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <button class="m-btn outlined" onclick="openLoginSheet()">切换手机号</button>
+      ${state.user.boundSn
+        ? `<button class="m-btn outlined" onclick="unbindDeviceSn()">解绑当前领夹麦</button>`
+        : `<button class="m-btn mint" onclick="closeSheet(); ${isConnected() ? 'bindCurrentDevice()' : 'openPairingSheet()'}">${isConnected() ? '绑定当前领夹麦' : '扫描绑定领夹麦'}</button>`}
+    </div>
+    <button class="m-btn soft-coral" style="width:100%;" onclick="logoutUser()">退出当前账号</button>
+    <button type="button" class="demo-clear-btn" style="margin:2px auto 0;color:var(--m-ink-muted);" onclick="confirmDeleteAccount()">申请注销账号（永久清空云端数据）</button>
+  `, false, 'account');
+}
+function detachDeviceSession(reason) {
+  stopRecording(true);
+  pauseAllDownloadsForDisconnect(reason || '设备已解绑');
+  state.scenario = 'disconnected';
+  ['simConnected', 'simOfflineJoin', 'simDisconnected', 'simLowBat'].forEach(id => document.getElementById(id).classList.remove('active'));
+  document.getElementById('simDisconnected').classList.add('active');
+}
+function unbindDeviceSn() {
+  state.user.boundSn = '';
+  detachDeviceSession('已解绑领夹麦');
+  openAccountSheet();
+  renderPhone();
+  showSnack('已解绑领夹麦 SN 并断开蓝牙，新手机配对后可重新绑定');
+}
+function logoutUser() {
+  state.user.loggedIn = false;
+  state.user.boundSn = '';
+  detachDeviceSession('已退出登录');
+  closeSheet();
+  renderPhone();
+  showSnack('已退出登录并断开设备（切换为游客体验态，本机记录仍保留）');
+}
+function confirmDeleteAccount() {
+  openSheet(`
+    <h3 style="font-size:var(--type-title-md);font-weight:700;">确认注销当前账号？</h3>
+    <p style="font-size:var(--type-label-md);color:var(--m-ink-sub);line-height:1.6;">
+      注销账号（<strong class="num">${escHtml(state.user.phone)}</strong>）将自动解绑领夹麦 SN，并在 15 日冷静期后永久删除云端同步记录与常用短语（符合工信部合规要求，领夹麦存储卡本地音频不受影响）。
+    </p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;">
+      <button class="m-btn outlined" onclick="openAccountSheet()">取消</button>
+      <button class="m-btn coral" onclick="executeDeleteAccount()">确认提交注销</button>
+    </div>
+  `, true);
+}
+function executeDeleteAccount() {
+  state.user.loggedIn = false;
+  state.user.boundSn = '';
+  detachDeviceSession('已申请注销账号');
+  closeSheet();
+  renderPhone();
+  showSnack('已提交账号注销申请并自动解绑断开设备（合规流程）');
+}
+
+function openKeyRulesSheet() {
+  openSheet(`
+    <div class="sheet-head"><h3>按一下领夹麦会做什么？</h3><button class="mini-act mint" onclick="closeSheet()">知道了</button></div>
+    <div style="font-size:var(--type-label-md);color:var(--m-ink-sub);">无需记复杂设置，物理麦键默认「所见即所得」跟随当前页面：</div>
+    <div class="group-card">
+      <div class="set-row"><div><strong>未连手机（电源 ON）</strong><div style="font-size:var(--type-label-sm);color:var(--m-ink-sub);">直接开始 / 停止离线独立录音并写入存储卡</div></div><span class="state-tag coral">写卡</span></div>
+      <div class="set-row"><div><strong>翻译页 · 双语翻译</strong><div style="font-size:var(--type-label-sm);color:var(--m-ink-sub);">开始 / 停止说左侧我方语种，说完自动译出</div></div><span class="state-tag mint">直译</span></div>
+      <div class="set-row"><div><strong>翻译页 · 会议未开录</strong><div style="font-size:var(--type-label-sm);color:var(--m-ink-sub);">直接启动实时会议转写并同步写入存储卡</div></div><span class="state-tag coral">写卡</span></div>
+      <div class="set-row"><div><strong>翻译页 · 会议录音中</strong><div style="font-size:var(--type-label-sm);color:var(--m-ink-sub);">短按 ＝ 实时打「★ 重点标记」（防误停）；结束请点手机「结束保存」（长按 2 秒结束待固件确认）</div></div><span class="state-tag mint">★ 标重点</span></div>
+      <div class="set-row"><div><strong>AI 助手页</strong><div style="font-size:var(--type-label-sm);color:var(--m-ink-sub);">语音提问，AI 播报中按下可随时打断</div></div><span class="state-tag sky">问答</span></div>
+      <div class="set-row"><div><strong>记录 / 我的页（非会议中）</strong><div style="font-size:var(--type-label-sm);color:var(--m-ink-sub);">自动触发防误触保护并提示切回翻译或 AI 页</div></div><span class="state-tag">防误触</span></div>
+    </div>
+  `);
+}
+
 function openGuideSheet() {
   openSheet(`
     <div class="sheet-head"><h3>3 步快速上手</h3><button class="mini-act mint" onclick="closeSheet()">知道了</button></div>
     <div class="group-card">
-      <div class="set-row"><div><strong>1. 开机秒连</strong><div style="font-size:var(--type-label-md);color:var(--m-ink-sub);">拨动开关至 ON，App 打开即自动回连。</div></div></div>
-      <div class="set-row"><div><strong>2. 双色双键直译</strong><div style="font-size:var(--type-label-md);color:var(--m-ink-sub);">薄荷绿键说我方语言，珊瑚橘键说对方语言，译文自动播报。</div></div></div>
+      <div class="set-row"><div><strong>1. 短信登录 + 开机秒连</strong><div style="font-size:var(--type-label-md);color:var(--m-ink-sub);">手机号验证码登录自动云同步，拨动开关至 ON 打开 App 秒连领夹麦。</div></div></div>
+      <div class="set-row"><div><strong>2. 双色双键直译 + 1 步静音</strong><div style="font-size:var(--type-label-md);color:var(--m-ink-sub);">薄荷绿键（或按麦键）说我方语言，柔桃色键说对方语言（收音亮珊瑚红）；会场点顶栏小喇叭 1 秒静音。</div></div></div>
       <div class="set-row"><div><strong>3. 附加存储 · 离线独立录音</strong><div style="font-size:var(--type-label-md);color:var(--m-ink-sub);">未连手机按麦键即可离线存入机身存储卡；重连后在「全部记录」置顶卡片一键导入转写，也支持 Type-C 直连电脑导出。</div></div></div>
     </div>
   `);
@@ -4577,6 +5277,7 @@ function tapVersion() {
 }
 
 function confirmWipeSd() {
+  if (!isConnected()) { showSnack('领夹麦未连接，请先开机并连回手机后再清空存储卡'); return; }
   if (state.wipingSd) { showSnack('正在清空存储卡，请稍候'); return; }
   if (isDeviceRecording()) { showSnack('正在录音中，请先结束录音后再清理存储卡'); return; }
   openSheet(`
@@ -4589,6 +5290,7 @@ function confirmWipeSd() {
   `, true);
 }
 function executeWipeSd() {
+  if (!isConnected()) { closeSheet(); showSnack('领夹麦已断开，清空存储卡操作已取消'); return; }
   if (state.wipingSd || isDeviceRecording()) return;
   closeSheet();
   // Cancel any active/queued downloads cleanly
@@ -4612,10 +5314,18 @@ function executeWipeSd() {
 /* Main Phone Renderer — Unified Timeline (Pending Offline + All Local Records) */
 function renderLocalRecListHtml() {
   const kw = state.recQuery.trim();
-  const pendingFiles = state.sdFiles.filter(f => f.status !== 'synced' && (!kw || f.time.includes(kw) || f.note.includes(kw)));
+  const visiblePending = getVisiblePendingSdFiles();
+  const pendingFiles = visiblePending.filter(f => !kw || f.time.includes(kw) || f.note.includes(kw));
   const syncedUnmapped = state.sdFiles.filter(f => f.status === 'synced' && !f.transcribed && (!kw || f.time.includes(kw) || f.note.includes(kw)));
 
-  const pendingHtml = (state.recFilter === 'all' || state.recFilter === 'pending') ? pendingFiles.map(f => `
+  const batchBar = ((state.recFilter === 'all' || state.recFilter === 'pending') && pendingFiles.length >= 2 && isConnected()) ? `
+    <div class="pending-batch-bar">
+      <span>待导入离线录音（${pendingFiles.length} 条）</span>
+      <button type="button" class="tool-pill-sm mint-act" onclick="importAllPendingSd()">全部导入</button>
+    </div>
+  ` : '';
+
+  const pendingHtml = (state.recFilter === 'all' || state.recFilter === 'pending') ? (batchBar + pendingFiles.map(f => `
     <div class="list-card" style="border:1px solid var(--d-coral-soft);" onclick="syncSdFile('${f.id}')">
       <div class="lc-head">
         <span class="lc-title num">离线录音 · ${escHtml(f.time)}（${escHtml(f.dur)}）</span>
@@ -4630,12 +5340,12 @@ function renderLocalRecListHtml() {
       <div class="lc-foot">
         <span style="font-size:var(--type-label-sm);color:var(--d-mint);font-weight:700;">${f.status==='queued'?'当前文件完成后自动接续导入':'导完自动变身会议脑图留在本页'}</span>
         <div style="display:inline-flex;gap:6px;align-items:center;">
-          <button class="mini-act coral" onclick="event.stopPropagation(); confirmDeleteSdFile('${f.id}')">删除</button>
-          <button class="mini-act mint" onclick="event.stopPropagation(); syncSdFile('${f.id}')">${f.status==='downloading'?'暂停':(f.status==='queued'?'取消排队':(f.status==='partial'?'继续导入':'一键导入'))}</button>
+          <button class="mini-act" onclick="event.stopPropagation(); openSdFileActions('${f.id}')" aria-label="更多操作">⋯</button>
+          <button class="mini-act mint" onclick="event.stopPropagation(); ${isConnected() ? `syncSdFile('${f.id}')` : 'openPairingSheet()'}">${!isConnected() ? '连麦续传' : (f.status==='downloading'?'暂停':(f.status==='queued'?'取消排队':(f.status==='partial'?'继续导入':'一键导入')))}</button>
         </div>
       </div>
     </div>
-  `).join('') : '';
+  `).join('')) : '';
 
   const syncedUnmappedHtml = (state.recFilter === 'all' || state.recFilter === 'meet') ? syncedUnmapped.map(f => `
     <div class="list-card synced" onclick="openOfflineFile('${f.id}')">
@@ -4694,7 +5404,7 @@ function renderPhone(animateBody, scrollBottom) {
 
   const conn = isConnected();
   const bat = batteryVal();
-  const pendingCnt = state.sdFiles.filter(f => f.status !== 'synced').length;
+  const pendingCnt = getVisiblePendingSdFiles().length;
   const pillCls = !conn ? 'hw-pill off' : (bat <= 10 ? 'hw-pill low' : 'hw-pill');
   const dotCls = !conn ? 's-dot off' : (state.recording ? 's-dot rec' : 's-dot ok');
   const pillLabel = !conn ? (state.scale130 ? '未连麦' : '未连麦 · 配对') : `领夹麦 ${bat}%${state.hwCharging ? ' ⚡' : ''}`;
@@ -4708,9 +5418,25 @@ function renderPhone(animateBody, scrollBottom) {
   ` : '';
   dock.innerHTML = '';
 
+  const activeDl = activeDownloadingFile();
+  const renderMuteBtn = () => `
+    <button type="button" id="btnQuickMute" class="mute-icon-btn ${state.autoSpeak ? '' : 'muted'}" onclick="toggleQuickMute()" aria-label="${state.autoSpeak ? '开启播报中，点击切换静音' : '已静音，点击开启播报'}" title="${state.autoSpeak ? '自动播报开启（点此 1 步静音）' : '静音模式（仅出字不播报）'}">
+      ${state.autoSpeak
+        ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 5.2a9.5 9.5 0 0 1 0 13.6"/></svg>'
+        : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>'}
+    </button>
+  `;
+  const bgSyncStrip = (conn && activeDl) ? `
+    <button type="button" class="bg-sync-strip num" onclick="setTab('records', 'pending')">
+      <span>● 后台导入「${escHtml(activeDl.time)}」· ${activeDl.pct}%（不影响当前翻译/提问）</span>
+      <span>查看 ›</span>
+    </button>
+  ` : '';
+
   if (state.tab === 'translate') {
-    const showSmartSd = (conn && (pendingCnt > 0 || state.scenario === 'low_bat'));
-    const sdStrip = showSmartSd ? `
+    // Plan 3: Never show "去导入" false affordance while recording! Show live bg sync progress if downloading in parallel.
+    const showSmartSd = (conn && !state.recording && !activeDl && (pendingCnt > 0 || state.scenario === 'low_bat'));
+    const sdStrip = activeDl && !state.recording ? bgSyncStrip : (showSmartSd ? `
       <button class="sd-quick-strip num" onclick="${pendingCnt > 0 ? "setTab('records', 'pending')" : "openStorageSheet()"}" aria-label="查看设备待导入离线录音">
         <span class="sd-quick-left">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><line x1="10" y1="6" x2="10" y2="10"/><line x1="14" y1="6" x2="14" y2="10"/></svg>
@@ -4718,15 +5444,9 @@ function renderPhone(animateBody, scrollBottom) {
         </span>
         <span class="sd-quick-badge has-pending">${pendingCnt > 0 ? '去导入' : '去清理'}</span>
       </button>
-    ` : '';
+    ` : '');
 
-    const muteBtnHtml = state.transMode === 'bilingual' ? `
-      <button type="button" id="btnQuickMute" class="mute-icon-btn ${state.autoSpeak ? '' : 'muted'}" onclick="toggleQuickMute()" aria-label="${state.autoSpeak ? '开启播报中，点击切换静音' : '已静音，点击开启播报'}" title="${state.autoSpeak ? '自动播报开启（点此 1 步静音）' : '静音模式（仅出字不播报）'}">
-        ${state.autoSpeak
-          ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 5.2a9.5 9.5 0 0 1 0 13.6"/></svg>'
-          : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>'}
-      </button>
-    ` : '';
+    const muteBtnHtml = state.transMode === 'bilingual' ? renderMuteBtn() : '';
 
     top.innerHTML = `
       <div class="m-top-row">
@@ -4744,8 +5464,15 @@ function renderPhone(animateBody, scrollBottom) {
     `;
 
     if (state.transMode === 'bilingual') {
-      const lowAlert = state.scenario === 'low_bat'
+      const lowAlert = (conn && state.scenario === 'low_bat')
         ? `<div class="alert-strip">领夹麦电量仅剩 9%，存储卡剩余 2.4 GB（示例），请及时充电并同步离线录音</div>` : '';
+      const pairTitle = state.user.loggedIn
+        ? (state.user.boundSn ? `回连领夹麦（${state.user.boundSn}）` : '扫描并绑定领夹麦')
+        : '开机秒连领夹麦';
+      const pairDesc = state.user.loggedIn
+        ? (state.user.boundSn ? '开机靠近自动回连；未带硬件时可用手机麦体验翻译。' : '当前账号暂未绑定领夹麦；未带硬件可先用手机麦体验。')
+        : '支持手机号验证码登录云同步记录；未带硬件也能先用手机麦体验。';
+      const pairCta = state.user.loggedIn && !state.user.boundSn ? '扫描绑定设备' : '扫描连接设备';
       const pairCard = !conn ? `
         <div class="pair-card">
           <div class="pair-top">
@@ -4753,12 +5480,12 @@ function renderPhone(animateBody, scrollBottom) {
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2.5" width="10" height="19" rx="5"/><circle cx="12" cy="9" r="2"/><line x1="12" y1="14" x2="12" y2="17"/></svg>
             </div>
             <div class="pair-copy">
-              <h3>开机秒连领夹麦</h3>
-              <p>未带硬件时可用手机麦体验翻译，或在「记录」体验会议导图。</p>
+              <h3>${pairTitle}</h3>
+              <p>${pairDesc}</p>
             </div>
           </div>
           <div class="pair-btns">
-            <button class="m-btn mint" onclick="openPairingSheet()">扫描连接设备</button>
+            <button class="m-btn mint" onclick="openPairingSheet()">${pairCta}</button>
             <button class="m-btn soft-coral" onclick="triggerSpeak('src')">手机麦体验</button>
           </div>
         </div>
@@ -4767,12 +5494,14 @@ function renderPhone(animateBody, scrollBottom) {
       const hasDemoOnly = state.turns.length > 0 && state.turns.every(t => t.isDemo);
       const demoBar = `
         <div class="demo-bar">
-          <span>${hasDemoOnly ? '演示对话 · 开口自动替换' : (state.turns.length ? `本次对话 · ${state.turns.length} 句` : '快捷工具')}</span>
+          <span>${hasDemoOnly ? '演示 · 开口替换' : (state.turns.length ? `本次 ${state.turns.length} 句` : '快捷工具')}</span>
           <div class="demo-tools">
             <button type="button" class="tool-pill-sm" onclick="toggleTypeInput()">${state.typeInputOpen ? '收起打字' : '打字译'}</button>
             <button type="button" class="tool-pill-sm" onclick="openPhrasesSheet()">常用短语</button>
             ${state.turns.length ? `<button type="button" class="tool-pill-sm" onclick="openShareDialogueSheet()">整段分享</button>` : ''}
-            ${hasDemoOnly ? `<button type="button" class="demo-clear-btn" onclick="clearDemoTurns()">清空</button>` : ''}
+            ${hasDemoOnly
+              ? `<button type="button" class="tool-pill-sm" onclick="clearDemoTurns()">清空</button>`
+              : (state.turns.length ? `<button type="button" class="tool-pill-sm mint-act" onclick="startNewTranslateSession()">新对话</button>` : '')}
           </div>
         </div>
       `;
@@ -4842,10 +5571,13 @@ function renderPhone(animateBody, scrollBottom) {
         </div>
       `;
 
+      const typeFrom = state.typeDir === 'src' ? state.srcLang : state.dstLang;
+      const typeTo = state.typeDir === 'src' ? state.dstLang : state.srcLang;
       const typeBarHtml = state.typeInputOpen ? `
         <div class="type-translate-bar">
-          <input id="typeTransInput" class="m-search" placeholder="嘈杂环境打字译：输入型号/地址/句子…" onkeydown="if(event.key==='Enter') submitTypeTranslate()" />
-          <button type="button" class="m-btn mint" style="min-height:44px;padding:0 14px;flex-shrink:0;" onclick="submitTypeTranslate()">翻译</button>
+          <button type="button" class="type-dir-pill num ${state.typeDir==='dst'?'partner':''}" onclick="toggleTypeDir()" title="点击切换双向打字方向">${typeFrom.code}→${typeTo.code}</button>
+          <input id="typeTransInput" class="m-search" placeholder="输入${typeFrom.name}（或外文自动识别）…" onkeydown="if(event.key==='Enter') submitTypeTranslate()" />
+          <button type="button" class="m-btn mint" style="min-height:44px;padding:0 13px;flex-shrink:0;" onclick="submitTypeTranslate()">翻译</button>
         </div>
       ` : '';
 
@@ -4903,24 +5635,31 @@ function renderPhone(animateBody, scrollBottom) {
           </div>
         </div>
         <div class="keepalive-strip ${state.recording ? 'live' : ''}">
-          <span>${state.recording ? '前台通知保活中 · 短按麦键可随时标重点' : '录音后自动出纪要与脑图 · 点上方步骤可先预览'}</span>
+          <span>${state.recording ? (state.autoPausedDlId ? '保活中 · 离线导入已暂停（散会 3 秒自动续传）' : (conn ? '前台通知保活中 · 短按麦键可随时标重点' : '手机麦保活中 · 实时转写保存在本机')) : '录音后自动出纪要与脑图 · 点上方步骤可先预览'}</span>
           <div style="display:inline-flex;gap:6px;align-items:center;">
             ${!state.recording && state.meetStep === 3 ? `<button class="mini-act" onclick="startFreshMeeting()">新开一场</button>` : ''}
             <button class="mini-act violet" onclick="openLangSheet(true)">${state.srcLang.name}</button>
           </div>
         </div>
       `;
+      const meetDemoBar = (!state.recording && state.meetIsDemo && state.meetLines.length) ? `
+        <div class="demo-bar">
+          <span>示例预览 · 开始录音自动替换</span>
+          <button type="button" class="demo-clear-btn" onclick="clearDemoMeet()">清空预览</button>
+        </div>
+      ` : '';
       body.innerHTML = `
         <div class="feed-pad">
-          ${state.meetLines.map(l => `
+          ${meetDemoBar}
+          ${state.meetLines.length ? state.meetLines.map(l => `
             <div class="turn-card ai-card ${l.flagged ? 'flagged' : ''}">
               <div class="turn-meta num">
-                <span class="dir-pill">${l.ts} · 实时转写</span>
-                ${l.flagged ? '<span class="flag-pill">★ 已标重点</span>' : '<span>同步落盘</span>'}
+                <span class="dir-pill">${l.ts} · ${state.meetIsDemo && !state.recording ? '示例转写' : '实时转写'}</span>
+                ${l.flagged ? '<span class="flag-pill">★ 已标重点</span>' : `<span>${conn ? '同步落盘' : '本机保存'}</span>`}
               </div>
               <div class="turn-dst" style="font-size:var(--type-body-md);font-weight:${l.flagged ? 600 : 500};">${l.text}</div>
             </div>
-          `).join('')}
+          `).join('') : `<div class="storage-card" style="text-align:center;padding:24px 18px;"><div style="font-size:var(--type-title-md);font-weight:700;margin-bottom:6px;">会议记录已就绪</div><div style="font-size:var(--type-label-md);color:var(--m-ink-sub);">${conn ? '点击下方按钮或按领夹麦按键开始实时转写并同步存卡。' : '当前未连领夹麦，点下方按钮可使用手机麦开始会议转写（本机保存）。'}</div></div>`}
         </div>
       `;
       dock.innerHTML = state.recording ? `
@@ -4933,23 +5672,33 @@ function renderPhone(animateBody, scrollBottom) {
             <button class="m-btn outlined" onclick="toggleMeetPause()">${state.meetPaused ? '继续' : '暂停'}</button>
             <button class="m-btn coral" onclick="stopRecording(false)">结束保存</button>
           </div>
-          <div class="dock-caption">录音中短按领夹麦按键 = 实时打「★ 重点标记」（防误中断）</div>
+          <div class="dock-caption">${conn ? '录音中短按领夹麦按键 = 实时打「★ 重点标记」（防误中断）' : '手机麦录音中（未连领夹麦，不写入设备存储卡）'}</div>
         </div>
       ` : `
         <div class="dopamine-dock" style="text-align:center;">
           <button class="m-btn violet" style="width:100%;min-height:54px;border-radius:999px;" onclick="triggerSpeak('src')">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
-            <span>开始会议记录（同步存卡）</span>${meetPenBadge}
+            <span>${conn ? '开始会议记录（同步存卡）' : '开始会议记录（手机麦本机保存）'}</span>${meetPenBadge}
           </button>
-          <div class="dock-caption">麦键跟随当前页 · 在本页按领夹麦直接开始会议录音</div>
+          <div class="dock-caption">${conn ? '麦键跟随当前页 · 在本页按领夹麦直接开始会议录音' : '未连麦时使用手机麦克风录音，连接领夹麦享同步存卡'}</div>
         </div>
       `;
     }
   } else if (state.tab === 'ai') {
-    top.innerHTML = `<div class="m-top-row"><div class="m-top-title">AI 随身助手</div><div class="top-right-tools">${state.aiMsgs.length ? `<button type="button" class="tool-pill-sm" onclick="clearAiMsgs()">新对话</button>` : ''}${hwPill}</div></div>`;
+    top.innerHTML = `
+      <div class="m-top-row">
+        <div class="m-top-title">AI 随身助手</div>
+        <div class="top-right-tools">
+          ${state.aiMsgs.length ? `<button type="button" class="tool-pill-sm" onclick="clearAiMsgs()">新对话</button>` : ''}
+          ${renderMuteBtn()}
+          ${hwPill}
+        </div>
+      </div>
+      ${bgSyncStrip}
+    `;
     body.innerHTML = `
       <div class="feed-pad">
-        <div class="chip-row">
+        <div class="chip-row scroll-x">
           <button class="m-chip" onclick="sendAiPrompt('今天合肥天气怎么样？')">今日天气查询</button>
           <button class="m-chip" onclick="sendAiPrompt('帮我润色一句展会英文回复')">润色英文回复</button>
           <button class="m-chip" onclick="sendAiPrompt('离线录音怎么传回手机并生成脑图？')">离线录音怎么导</button>
@@ -4989,13 +5738,13 @@ function renderPhone(animateBody, scrollBottom) {
           </button>
           <button class="m-btn violet" style="padding:0 14px;min-height:48px;flex-shrink:0;" onclick="sendAiPrompt(document.getElementById('aiInput').value, true)">发送</button>
         </div>
-        <div class="dock-caption">${state.aiListening ? '正在语音收音… 再次点击麦克风立即发送并打断播报' : '内容由 AI 生成，仅供参考 · 新提问自动打断当前播报'}</div>
+        <div class="dock-caption">${state.aiListening ? '正在语音收音… 再次点击麦克风立即发送并打断播报' : (!state.autoSpeak ? '静音模式（仅文字回答，点卡片「重听」可单次播报）· 内容由 AI 生成' : '内容由 AI 生成，仅供参考 · 新提问自动打断当前播报')}</div>
       </div>
     `;
   } else if (state.tab === 'records') {
     const freeGb = freeStorageGb();
-    const sdPillCls = !conn ? 'hw-pill off' : (pendingCnt > 0 || state.scenario === 'low_bat' ? 'hw-pill low' : 'hw-pill');
-    const sdPillText = !conn ? '存储卡 · 未连麦' : (pendingCnt > 0 ? `存储卡 · ${pendingCnt} 待导` : `存储卡 ${freeGb}G`);
+    const sdPillCls = !conn ? 'hw-pill off' : (pendingCnt > 0 || state.scenario === 'low_bat' || state.autoPausedDlId ? 'hw-pill low' : 'hw-pill');
+    const sdPillText = !conn ? '存储卡 · 未连麦' : (state.autoPausedDlId ? '导入已暂停' : (pendingCnt > 0 ? `存储卡 · ${pendingCnt} 待导` : `存储卡 ${freeGb}G`));
     top.innerHTML = `
       <div class="m-top-row">
         <div class="m-top-title">全部记录</div>
@@ -5019,7 +5768,7 @@ function renderPhone(animateBody, scrollBottom) {
           <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/></svg>
           <input class="m-search" value="${escHtml(state.recQuery)}" placeholder="搜索标题、转写正文或离线录音…" oninput="state.recQuery=this.value; updateLocalRecList();" />
         </div>
-        <div class="chip-row">
+        <div class="chip-row scroll-x">
           ${filterList.map(([k, v]) =>
             `<button class="m-chip ${state.recFilter===k?'active':''}" onclick="state.recFilter='${k}'; renderPhone();">${v}</button>`
           ).join('')}
@@ -5031,9 +5780,55 @@ function renderPhone(animateBody, scrollBottom) {
     `;
   } else if (state.tab === 'mine') {
     const curVoice = VOICES.find(v => v.id === state.voiceId);
-    top.innerHTML = `<div class="m-top-row"><div class="m-top-title">我的设备与设置</div>${hwPill}</div>`;
+    top.innerHTML = `<div class="m-top-row"><div class="m-top-title">我的账号与设备</div>${hwPill}</div>`;
+    const userCardHtml = state.user.loggedIn ? `
+      <div class="user-card" onclick="openAccountSheet()">
+        <div class="user-card-l">
+          <div class="user-avatar">云</div>
+          <div style="min-width:0;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <strong class="num" style="font-size:var(--type-title-md);">${escHtml(state.user.phone)}</strong>
+              ${state.user.boundSn ? `<span class="state-tag mint num">已绑 ${escHtml(state.user.boundSn)}</span>` : '<span class="state-tag">未绑设备</span>'}
+            </div>
+            <div style="font-size:var(--type-label-sm);color:var(--m-ink-muted);margin-top:2px;">${state.user.cloudSync ? '云端记录与常用短语实时同步中' : '已暂停云同步 · 仅本地保存'}</div>
+          </div>
+        </div>
+        <span style="font-size:var(--type-label-sm);color:var(--m-ink-muted);font-weight:700;flex-shrink:0;">账号管理 ›</span>
+      </div>
+    ` : `
+      <div class="user-card" onclick="openLoginSheet()">
+        <div class="user-card-l">
+          <div class="user-avatar guest">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+          </div>
+          <div>
+            <strong style="font-size:var(--type-title-md);display:block;">点击登录 / 注册</strong>
+            <span style="font-size:var(--type-label-sm);color:var(--m-ink-muted);">手机号验证码登录，云同步记录与常用短语</span>
+          </div>
+        </div>
+        <span style="font-size:18px;color:var(--m-ink-muted);font-weight:700;flex-shrink:0;line-height:1;">›</span>
+      </div>
+    `;
+    const isBound = state.user.loggedIn && !!state.user.boundSn;
+    const hwSubText = isBound
+      ? (conn ? `已绑定账号 ${state.user.phone} · 云额度已激活` : `已绑 ${state.user.boundSn} · 当前未连接蓝牙`)
+      : (conn
+        ? (state.user.loggedIn ? '蓝牙已连 · 尚未绑定至当前账号' : '蓝牙已连 · 登录后可绑定设备并云同步')
+        : '暂未绑定领夹麦 · 开机靠近后点击下方绑定');
+    const hwBtnsHtml = isBound
+      ? `<div class="dual-keys">
+           <button class="m-btn mint" onclick="openPairingSheet()">更换设备</button>
+           <button class="m-btn outlined" onclick="${conn ? "detachDeviceSession('已手动断开蓝牙'); renderPhone(); showSnack('已断开领夹麦蓝牙连接（机身仍开机，按麦键可离线录音）');" : 'reconnectBoundDevice()'}">${conn ? '断开连接' : '立即重连'}</button>
+         </div>`
+      : (conn
+        ? `<div class="dual-keys">
+             <button class="m-btn mint" onclick="${state.user.loggedIn ? 'bindCurrentDevice()' : 'openLoginSheet()'}">${state.user.loggedIn ? '绑定当前领夹麦' : '登录账号'}</button>
+             <button class="m-btn outlined" onclick="detachDeviceSession('已手动断开蓝牙'); renderPhone(); showSnack('已断开领夹麦蓝牙连接');">断开连接</button>
+           </div>`
+        : `<button class="m-btn mint" style="width:100%;" onclick="openPairingSheet()">扫描并绑定领夹麦</button>`);
     body.innerHTML = `
       <div class="feed-pad">
+        ${userCardHtml}
         <div class="hw-hero">
           <div style="display:flex;gap:12px;align-items:center;">
             <div class="pen-badge" style="background:var(--m-surface);color:var(--d-mint);">
@@ -5041,32 +5836,29 @@ function renderPhone(animateBody, scrollBottom) {
             </div>
             <div>
               <div style="font-size:var(--type-title-md);font-weight:700;">声云译 · SoniTalk 领夹麦</div>
-              <div style="font-size:var(--type-label-sm);color:var(--d-mint-ink);font-weight:700;">${conn ? '硬件 SN 已激活 · 免登录即享云端服务' : '未连接 · 点下方按钮快速绑定'}</div>
+              <div style="font-size:var(--type-label-sm);color:${isBound ? 'var(--d-mint-ink)' : 'var(--m-ink-sub)'};font-weight:700;">${hwSubText}</div>
             </div>
           </div>
 
           <div class="hw-metrics num">
             <div class="hw-metric"><div class="hm-k">设备电量</div><div class="hm-v">${conn ? bat + '%' : '—'}</div></div>
             <div class="hw-metric"><div class="hm-k">存储卡余量</div><div class="hm-v">${conn ? freeStorageGb() + ' GB' : '—'}</div></div>
-            <div class="hw-metric ${pendingCnt > 0 ? 'm-coral' : ''}"><div class="hm-k">离线待同步</div><div class="hm-v">${pendingCnt} 条</div></div>
+            <div class="hw-metric ${conn && pendingCnt > 0 ? 'm-coral' : ''}"><div class="hm-k">离线待同步</div><div class="hm-v">${conn || (isBound && pendingCnt > 0) ? pendingCnt + ' 条' : '—'}</div></div>
           </div>
 
-          <div class="dual-keys">
-            <button class="m-btn mint" onclick="openPairingSheet()">更换设备</button>
-            <button class="m-btn outlined" onclick="applyScenario(isConnected()?'disconnected':'connected')">${conn ? '断开连接' : '立即重连'}</button>
-          </div>
+          ${hwBtnsHtml}
         </div>
 
         <div class="group-card">
-          <div class="set-row" onclick="openGuideSheet()">
+          <div class="set-row" onclick="openKeyRulesSheet()">
             <span>领夹麦按键规则</span>
-            <span class="set-val" style="color:var(--d-mint);">跟随当前页 · 息屏离线录</span>
+            <span class="set-val" style="color:var(--d-mint);">跟随当前页 · 查看速查 ›</span>
           </div>
-          <div class="set-row" style="cursor:default;">
+          <div class="set-row" style="cursor:${conn ? 'default' : 'pointer'};opacity:${conn ? '1' : '0.62'};" ${conn ? '' : `onclick="showSnack('请先连接领夹麦后再调节机身扬声器音量')"`}>
             <span>领夹麦音量</span>
             <span class="set-val num" style="gap:8px;">
-              <input type="range" min="0" max="100" value="${state.volume}" oninput="state.volume=this.value; this.nextElementSibling.textContent=this.value+'%'; renderHwDeck();" style="width:110px;accent-color:var(--d-mint);" />
-              <span>${state.volume}%</span>
+              <input type="range" min="0" max="100" value="${state.volume}" ${conn ? '' : 'disabled'} oninput="state.volume=this.value; this.nextElementSibling.textContent=this.value+'%'; renderHwDeck();" style="width:110px;accent-color:var(--d-mint);" />
+              <span>${conn ? state.volume + '%' : '未连麦'}</span>
             </span>
           </div>
           <div class="set-row" onclick="state.autoReconnect=!state.autoReconnect; renderPhone();">
@@ -5080,9 +5872,9 @@ function renderPhone(animateBody, scrollBottom) {
             <span>译文自动播报</span>
             ${M3_SWITCH(state.autoSpeak, '译文自动播报')}
           </div>
-          <div class="set-row" onclick="state.outputTarget = state.outputTarget==='领夹麦扬声器'?'手机扬声器':'领夹麦扬声器'; renderPhone(); showSnack('播报输出已切换为：'+state.outputTarget);">
+          <div class="set-row" onclick="state.outputTarget = state.outputTarget==='领夹麦扬声器'?'手机扬声器':'领夹麦扬声器'; renderPhone(); showSnack('播报输出偏好已设为：'+state.outputTarget + (isConnected() ? '' : '（未连麦时自动走手机）'));">
             <span>播报输出设备</span>
-            <span class="set-val">${state.outputTarget}</span>
+            <span class="set-val">${!conn && state.outputTarget==='领夹麦扬声器' ? '领夹麦（未连走手机）' : state.outputTarget}</span>
           </div>
           <div class="set-row" onclick="openVoiceSheet()">
             <span>朗读音色与试听</span>
@@ -5116,6 +5908,7 @@ function renderPhone(animateBody, scrollBottom) {
     body.scrollTop = 0;
   }
   updateOfflineBadge();
+  syncSubLiveBanners();
   renderContextSpec();
   renderHwDeck();
 }
@@ -5155,10 +5948,10 @@ function renderContextSpec() {
       ]
     },
     mine: {
-      h: '当前屏设计要点：更轻盈的设置页（做减法 + 3 档直观语速）',
+      h: '当前屏设计要点：短信登录用户体系 + 领夹麦 SN 绑定 + 3 档语速',
       items: [
-        ['mint', '删繁就简', '移除反直觉的「麦键默认模式」开关，统一为所见即所得自然跟随（息屏默认离线存卡）。'],
-        ['neutral', '3 档直观语速', '去掉抽象滑块，采用「偏慢 0.8×｜标准 1.0×｜较快 1.25×」三档胶囊，点选即由 3D 领夹麦试听。'],
+        ['mint', '手机号短信登录', '支持 +86 验证码登录/注册，新登录账号保持未绑态，领夹麦开机后经蓝牙扫描显式「连接并绑定」SN；解绑、退出或注销同步断开蓝牙。'],
+        ['neutral', '麦键规则速查 & 3 档语速', '点击「领夹麦按键规则」展开 6 场景速查表；语速采用 0.8× / 1.0× / 1.25× 三档胶囊点选即试听。'],
         ['neutral', '原生 M3 + 备案', '完整保留 52×32 M3 Switch、48dp+ 触控、深色柔霓虹主题、1.3× 大字号及工信部备案收口。']
       ]
     }
