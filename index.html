@@ -2719,9 +2719,9 @@
       <article class="poster p-mint">
         <div class="poster-top">
           <h3><span style="color:#007F66;">AI</span> 会议标重点导图</h3>
-          <p>会中短按麦键 1 秒标重点，会后自动置顶提炼纪要与脑图</p>
+          <p>会中 1 键标重点，会后自动置顶提炼纪要与脑图</p>
           <div class="p-pills">
-            <span class="p-pill" style="color:#055C49;">短按麦键标重点</span>
+            <span class="p-pill" style="color:#055C49;">会中一键标重点</span>
             <span class="p-pill" style="color:#4F5B6E;">锁屏不断录</span>
           </div>
         </div>
@@ -3404,11 +3404,10 @@ function pressHwRecordKey() {
     return;
   }
 
-  // Case 2: Connected to phone — WYSIWYG follow current screen!
+  // Case 2: Connected to phone — V1.0 firmware unified short-press start/stop across all recording modes!
   if (state.tab === 'translate') {
     if (state.transMode === 'meeting' && state.recording) {
-      // Live meeting: physical mic key acts as a safe 1-tap highlight bookmark clicker!
-      markMeetingHighlight();
+      stopRecording(false);
       return;
     }
     triggerSpeak('src');
@@ -3420,7 +3419,7 @@ function pressHwRecordKey() {
   }
   // Records or Mine tab
   if (state.transMode === 'meeting' && state.recording) {
-    markMeetingHighlight();
+    stopRecording(false);
     return;
   }
   showSnack('当前页不支持快捷录音（防误触已自动停止）；请切回「翻译」或「AI 助手」页');
@@ -3515,8 +3514,8 @@ function renderHwDeck() {
   } else if (isRecOnline) {
     badge.className = 'deck-badge live';
     badge.textContent = state.transMode === 'meeting' ? '会议收音中' : (state.aiListening ? 'AI 语音提问' : '翻译收音中');
-    recBtn.className = 'deck-btn ' + (state.transMode === 'meeting' ? 'mint-solid' : 'coral-solid');
-    recLbl.textContent = state.transMode === 'meeting' ? '★ 打重点标记' : '结束说话';
+    recBtn.className = 'deck-btn coral-solid';
+    recLbl.textContent = state.transMode === 'meeting' ? '结束会议' : '结束说话';
   } else if (bat <= 10) {
     badge.className = 'deck-badge coral';
     badge.textContent = `低电 ${bat}%`;
@@ -3564,7 +3563,7 @@ function renderHwDeck() {
     hint.innerHTML = `<strong>所见即所得 · 当前按麦键：</strong><span>双语翻译 · 直接说「${escHtml(state.srcLang.name)}」并译成 ${escHtml(state.dstLang.name)}。</span>`;
   } else if (state.tab === 'translate' && state.transMode === 'meeting') {
     hint.innerHTML = state.recording
-      ? '<strong>会议实时录音中 · 短按麦键：</strong><span>打 1 处「★ 重点时间戳」（防误停）；结束请在手机点「结束保存」（长按 2 秒结束待固件确认）。</span>'
+      ? '<strong>会议实时录音中 · 按麦键：</strong><span>短按结束并保存会议（全场景统一按一下开、再按一下停）；标重点请点手机「★ 标重点」。</span>'
       : '<strong>所见即所得 · 当前按麦键：</strong><span>开始会议实时转写，同时将原声写入存储卡。</span>';
   } else if (state.tab === 'ai') {
     hint.innerHTML = state.aiListening
@@ -3593,8 +3592,8 @@ function renderHwDeck() {
   if (mhwDot && mhwStatus && mhwRecBtn && mhwPwrBtn) {
     mhwDot.className = 's-dot ' + (!state.hwPower || !conn ? 'off' : (isRecAny ? 'rec' : 'ok'));
     mhwStatus.textContent = !state.hwPower ? '已关机' : (state.hwOfflineRec ? `离线录 ${fmtSec(state.hwOfflineSec)}` : (isRecOnline ? (state.transMode === 'meeting' ? '会议收音中' : '翻译收音中') : (conn ? `领夹麦 ${bat}%` : '待连 · 可离线录')));
-    mhwRecBtn.className = 'mhw-btn ' + (!state.hwPower ? '' : (state.hwOfflineRec || (isRecOnline && state.transMode !== 'meeting') ? 'coral' : 'mint'));
-    mhwRecBtn.textContent = !state.hwPower ? '未开机' : (state.hwOfflineRec ? '停存卡' : (isRecOnline ? (state.transMode === 'meeting' ? '★标重点' : '结束说') : (conn ? '按麦键' : '离线录')));
+    mhwRecBtn.className = 'mhw-btn ' + (!state.hwPower ? '' : (state.hwOfflineRec || isRecOnline ? 'coral' : 'mint'));
+    mhwRecBtn.textContent = !state.hwPower ? '未开机' : (state.hwOfflineRec ? '停存卡' : (isRecOnline ? (state.transMode === 'meeting' ? '停会议' : '结束说') : (conn ? '按麦键' : '离线录')));
     mhwPwrBtn.textContent = state.hwPower ? '电源ON' : '电源OFF';
   }
 
@@ -5227,7 +5226,7 @@ function openKeyRulesSheet() {
       <div class="set-row"><div><strong>未连手机（电源 ON）</strong><div style="font-size:var(--type-label-sm);color:var(--m-ink-sub);">直接开始 / 停止离线独立录音并写入存储卡</div></div><span class="state-tag coral">写卡</span></div>
       <div class="set-row"><div><strong>翻译页 · 双语翻译</strong><div style="font-size:var(--type-label-sm);color:var(--m-ink-sub);">开始 / 停止说左侧我方语种，说完自动译出</div></div><span class="state-tag mint">直译</span></div>
       <div class="set-row"><div><strong>翻译页 · 会议未开录</strong><div style="font-size:var(--type-label-sm);color:var(--m-ink-sub);">直接启动实时会议转写并同步写入存储卡</div></div><span class="state-tag coral">写卡</span></div>
-      <div class="set-row"><div><strong>翻译页 · 会议录音中</strong><div style="font-size:var(--type-label-sm);color:var(--m-ink-sub);">短按 ＝ 实时打「★ 重点标记」（防误停）；结束请点手机「结束保存」（长按 2 秒结束待固件确认）</div></div><span class="state-tag mint">★ 标重点</span></div>
+      <div class="set-row"><div><strong>翻译页 · 会议录音中</strong><div style="font-size:var(--type-label-sm);color:var(--m-ink-sub);">短按 ＝ 结束并保存会议录音（全场景统一按一下开、再按一下停）；标重点请点手机「★ 标重点」</div></div><span class="state-tag coral">结束存卡</span></div>
       <div class="set-row"><div><strong>AI 助手页</strong><div style="font-size:var(--type-label-sm);color:var(--m-ink-sub);">语音提问，AI 播报中按下可随时打断</div></div><span class="state-tag sky">问答</span></div>
       <div class="set-row"><div><strong>记录 / 我的页（非会议中）</strong><div style="font-size:var(--type-label-sm);color:var(--m-ink-sub);">自动触发防误触保护并提示切回翻译或 AI 页</div></div><span class="state-tag">防误触</span></div>
     </div>
@@ -5635,7 +5634,7 @@ function renderPhone(animateBody, scrollBottom) {
           </div>
         </div>
         <div class="keepalive-strip ${state.recording ? 'live' : ''}">
-          <span>${state.recording ? (state.autoPausedDlId ? '保活中 · 离线导入已暂停（散会 3 秒自动续传）' : (conn ? '前台通知保活中 · 短按麦键可随时标重点' : '手机麦保活中 · 实时转写保存在本机')) : '录音后自动出纪要与脑图 · 点上方步骤可先预览'}</span>
+          <span>${state.recording ? (state.autoPausedDlId ? '保活中 · 离线导入已暂停（散会 3 秒自动续传）' : (conn ? '前台通知保活中 · 点下方「★ 标重点」实时记要点' : '手机麦保活中 · 实时转写保存在本机')) : '录音后自动出纪要与脑图 · 点上方步骤可先预览'}</span>
           <div style="display:inline-flex;gap:6px;align-items:center;">
             ${!state.recording && state.meetStep === 3 ? `<button class="mini-act" onclick="startFreshMeeting()">新开一场</button>` : ''}
             <button class="mini-act violet" onclick="openLangSheet(true)">${state.srcLang.name}</button>
@@ -5672,7 +5671,7 @@ function renderPhone(animateBody, scrollBottom) {
             <button class="m-btn outlined" onclick="toggleMeetPause()">${state.meetPaused ? '继续' : '暂停'}</button>
             <button class="m-btn coral" onclick="stopRecording(false)">结束保存</button>
           </div>
-          <div class="dock-caption">${conn ? '录音中短按领夹麦按键 = 实时打「★ 重点标记」（防误中断）' : '手机麦录音中（未连领夹麦，不写入设备存储卡）'}</div>
+          <div class="dock-caption">${conn ? '按领夹麦主按键可直接结束保存；重点标记请点上方「★ 标重点」' : '手机麦录音中（未连领夹麦，不写入设备存储卡）'}</div>
         </div>
       ` : `
         <div class="dopamine-dock" style="text-align:center;">
@@ -5926,7 +5925,7 @@ function renderContextSpec() {
     } : {
       h: '当前屏设计要点：会议「一键标重点」+ 3 步导图直达',
       items: [
-        ['mint', '录音中 1 键标重点', '开会听到关键报价点「★ 标重点」或短按领夹麦按键实时打点（不误停录音），会后脑图自动置顶提炼。'],
+        ['mint', '录音中 1 键标重点', '开会听到关键报价点屏幕「★ 标重点」实时打点，会后脑图自动置顶提炼；V1.0 物理麦键统一为全场景短按启停。'],
         ['coral', '锁屏保活与无缝续写', '前台服务保活锁屏不断录；离线录音中途连入自动切入本页接续计时。'],
         ['neutral', '所见即所得麦键', '在会议页按领夹麦即开录，无需去「我的」来回切换默认模式。']
       ]
