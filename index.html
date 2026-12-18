@@ -2603,7 +2603,7 @@
             <span>离线中连入续写</span><span style="opacity:.75;">转会议</span>
           </button>
           <button class="sim-btn" id="simDisconnected" onclick="applyScenario('disconnected')">
-            <span>未连麦审核态</span><span style="opacity:.75;">手机麦</span>
+            <span>未连麦拦截态</span><span style="opacity:.75;">仅复盘</span>
           </button>
           <button class="sim-btn" id="simLowBat" onclick="applyScenario('low_bat')">
             <span>低电低存储 9%</span><span style="opacity:.75;">预警</span>
@@ -3022,6 +3022,7 @@ const state = {
   typeInputOpen: false,
   typeDir: 'src',
   transSessionCount: 1,
+  aiSessionCount: 1,
   demoPhraseIdx: 0,
   autoSpeak: true,
   autoReconnect: true,
@@ -3216,6 +3217,24 @@ function scheduleAutoResumeDownloads() {
 }
 
 function isConnected() { return state.hwPower && state.scenario !== 'disconnected'; }
+function requireBoundMic(actionName) {
+  if (!state.user.loggedIn) {
+    openLoginSheet();
+    showSnack(`强绑定要求：请先登录账号并连接领夹麦后再使用${actionName}`);
+    return false;
+  }
+  if (!isConnected()) {
+    openPairingSheet();
+    showSnack(`未连接领夹麦：请先开机并连接领夹麦后再使用${actionName}`);
+    return false;
+  }
+  if (!state.user.boundSn) {
+    openPairingSheet();
+    showSnack(`请先绑定领夹麦 SN 后再使用${actionName}`);
+    return false;
+  }
+  return true;
+}
 function batteryVal() { return state.scenario === 'low_bat' ? 9 : (state.hwCharging ? 94 : 86); }
 function freeStorageGb() { return state.scenario === 'low_bat' ? 2.4 : 24.8; }
 function effectiveOutputTarget() { return isConnected() ? state.outputTarget : '手机扬声器'; }
@@ -3256,6 +3275,7 @@ function toggleHwPower() {
     const pausedDl = pauseAllDownloadsForDisconnect('已关机暂停导入');
     state.hwPower = false;
     state.hwSpeaking = false;
+    state.typeInputOpen = false;
     state.scenario = 'disconnected';
     ['simConnected', 'simOfflineJoin', 'simDisconnected', 'simLowBat'].forEach(id => document.getElementById(id).classList.remove('active'));
     document.getElementById('simDisconnected').classList.add('active');
@@ -3270,7 +3290,7 @@ function toggleHwPower() {
       renderPhone();
       openPairingSheet();
       showSnack('领夹麦已开机广播，扫描列表已实时发现 SoniTalk 领夹麦（SN-8042）');
-    } else if (state.autoReconnect && state.user.boundSn) {
+    } else if (state.autoReconnect && state.user.loggedIn && state.user.boundSn) {
       applyScenario('connected');
       refreshActiveSheet();
       showSnack('领夹麦已开机，1 秒自动回连成功（电量 ' + batteryVal() + '%）');
@@ -3292,6 +3312,7 @@ function toggleHwBluetooth() {
     // Disconnect Bluetooth while keeping hardware powered ON -> pause downloads & ready for offline standalone recording!
     stopRecording(true);
     const pausedDl = pauseAllDownloadsForDisconnect('蓝牙断开已暂停导入');
+    state.typeInputOpen = false;
     state.scenario = 'disconnected';
     ['simConnected', 'simOfflineJoin', 'simDisconnected', 'simLowBat'].forEach(id => document.getElementById(id).classList.remove('active'));
     document.getElementById('simDisconnected').classList.add('active');
@@ -3325,6 +3346,9 @@ function toggleHwBluetooth() {
       showSnack(`检测到已绑领夹麦正在离线录音（${fmtSec(elapsed)}），已无缝切入会议实时转写`);
       renderPhone(true);
       refreshActiveSheet();
+    } else if (!state.user.loggedIn) {
+      openLoginSheet();
+      showSnack('领夹麦与 App 强绑定：请先登录账号，再连接并绑定领夹麦');
     } else if (!state.user.boundSn) {
       openPairingSheet();
       showSnack('领夹麦已靠近手机，请点击「连接并绑定」完成首次绑定');
@@ -3640,7 +3664,12 @@ function setFontScale(is130) {
 function applyScenario(sc) {
   stopRecording(true);
   if (state.hwOfflineRec) stopHwOfflineRec(true);
-  if (sc === 'disconnected') pauseAllDownloadsForDisconnect('蓝牙断开已暂停导入');
+  if (sc === 'disconnected') {
+    pauseAllDownloadsForDisconnect('蓝牙断开已暂停导入');
+    state.typeInputOpen = false;
+  } else {
+    state.user.loggedIn = true;
+  }
   state.hwPower = true;
   state.scenario = sc;
   ['simConnected', 'simOfflineJoin', 'simDisconnected', 'simLowBat'].forEach(id => document.getElementById(id).classList.remove('active'));
@@ -3661,7 +3690,7 @@ function applyScenario(sc) {
     if (state.user.loggedIn && !state.user.boundSn) state.user.boundSn = 'SN-8042';
     showSnack('低电与低存储预警：电量剩 9%，示例存储卡余 2.4 GB');
   } else if (sc === 'disconnected') {
-    showSnack('未连接领夹麦：首页已展示配对引导与手机麦体验模式');
+    showSnack('未连接领夹麦（强绑定拦截）：翻译/会议/AI 已锁定，历史记录与本机原声可复盘');
   } else {
     if (state.user.loggedIn && !state.user.boundSn) state.user.boundSn = 'SN-8042';
     showSnack('已自动回连声云译领夹麦（电量 86% · 存储卡余 24.8 GB）');
@@ -3793,6 +3822,7 @@ function triggerSpeak(side) {
     stopRecording(false);
     return;
   }
+  if (!requireBoundMic(state.transMode === 'meeting' ? '会议记录' : '双语翻译')) return;
   if (state.wipingSd) { showSnack('正在清空存储卡，请稍候完成后再录音'); return; }
   pauseOfflinePlayerIfRunning();
   // FP01.122 Dual-Track Concurrency:
@@ -3810,9 +3840,7 @@ function triggerSpeak(side) {
     if (state.meetStep === 3) state.meetSessionCount++;
     state.meetIsDemo = false;
     state.meetLines = [
-      { ts: '00:01', text: isConnected()
-        ? `第 ${state.meetSessionCount} 场实时会议已开始，正在同步转写并写入领夹麦存储卡…`
-        : `第 ${state.meetSessionCount} 场手机麦会议已开始，正在实时转写并保存在手机本机…`, flagged: false }
+      { ts: '00:01', text: `第 ${state.meetSessionCount} 场实时会议已开始，正在同步转写并写入领夹麦存储卡…`, flagged: false }
     ];
   }
   state.recording = true;
@@ -3822,7 +3850,6 @@ function triggerSpeak(side) {
   startTimers();
   renderPhone();
   if (preemptedDl) showSnack('会议录音优先，已暂停离线导入（录完空闲 3 秒自动续传）');
-  else if (!isConnected()) showSnack('手机麦克风收音中（未连麦体验模式），再点一次结束');
 }
 
 function cancelRecording() {
@@ -3867,13 +3894,13 @@ function startNewTranslateSession() {
 
 function syncLiveAiRecord() {
   if (!state.aiMsgs.length) return;
-  const recId = 'rec-ai-live';
+  const recId = 'rec-ai-live-' + state.aiSessionCount;
   const latest = state.aiMsgs[state.aiMsgs.length - 1];
   const rounds = Math.max(1, Math.ceil(state.aiMsgs.length / 2));
   const entry = {
     id: recId,
     kind: 'ai',
-    title: '刚刚 · AI 随身助手对话',
+    title: `刚刚 · AI 随身助手对话 #${state.aiSessionCount}`,
     meta: `AI 对话 · ${rounds} 轮问答`,
     preview: latest.text,
     hasMap: false,
@@ -3885,6 +3912,7 @@ function syncLiveAiRecord() {
 }
 
 function toggleTypeInput() {
+  if (!state.typeInputOpen && !requireBoundMic('打字翻译')) return;
   state.typeInputOpen = !state.typeInputOpen;
   renderPhone();
   if (state.typeInputOpen) {
@@ -3901,6 +3929,7 @@ function toggleTypeDir() {
 }
 
 function submitTypeTranslate() {
+  if (!requireBoundMic('打字翻译')) return;
   const inp = document.getElementById('typeTransInput');
   const q = (inp?.value || '').trim();
   if (!q) {
@@ -3963,9 +3992,7 @@ function stopRecording(silent) {
       const pairText = getDemoPairText(side, state.srcLang.code, state.dstLang.code);
       state.turns.push(side === 'src' ? {
         id: newId, isDemo: false, side: 'src', dir: `${state.srcLang.code} → ${state.dstLang.code}`,
-        tag: isConnected()
-          ? (state.autoSpeak ? (state.outputTarget === '领夹麦扬声器' ? '领夹收音 · 麦端已播报' : '领夹收音 · 手机已播报') : '领夹收音 · 静音仅出字')
-          : (state.autoSpeak ? '手机体验 · 已播报' : '手机体验 · 静音仅出字'), time: '刚刚',
+        tag: state.autoSpeak ? (state.outputTarget === '领夹麦扬声器' ? '领夹收音 · 麦端已播报' : '领夹收音 · 手机已播报') : '领夹收音 · 静音仅出字', time: '刚刚',
         src: pairText.src,
         dst: pairText.dst
       } : {
@@ -3990,7 +4017,7 @@ function stopRecording(silent) {
       const mmdd = `${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${now.toTimeString().slice(0, 5)}`;
       state.records.unshift({
         id: 'meet-' + Date.now(), kind: 'meet', title: `${mmdd} · 实时会议 #${state.meetSessionCount}`,
-        meta: `会议 · ${stamp}${flaggedCnt ? ` · ★ ${flaggedCnt} 处重点` : ''} · ${isConnected() ? '已存卡' : '本机保存'}`,
+        meta: `会议 · ${stamp}${flaggedCnt ? ` · ★ ${flaggedCnt} 处重点` : ''} · 已存卡`,
         preview: state.meetLines[state.meetLines.length - 1].text,
         hasMap: true,
         lines: state.meetLines.map(x => ({ ...x }))
@@ -4008,6 +4035,10 @@ function toggleMeetPause() {
   showSnack(state.meetPaused ? '会议录音已暂停（文件保留不中断）' : '已继续会议录音与转写');
 }
 function playTurnAudio(label) {
+  if (!state.user.loggedIn || !isConnected() || !state.user.boundSn) {
+    showSnack('当前未连接领夹麦，暂不支持语音播报（可离线阅读文字与 180° 大字卡）');
+    return;
+  }
   if (isDeviceRecording() && isConnected() && state.outputTarget === '领夹麦扬声器') {
     showSnack('录音进行中，请先结束录音再通过领夹麦播报');
     return;
@@ -4055,6 +4086,7 @@ function clearDemoTurns() {
 }
 
 function sendAiPrompt(text, keepFocus) {
+  if (!requireBoundMic('AI 随身助手')) return;
   const q = (text || '').trim();
   if (!q) {
     showSnack('请先输入问题，或点上方快捷芯片 / 右侧语音按钮');
@@ -4076,7 +4108,7 @@ function sendAiPrompt(text, keepFocus) {
     hwSpeakPulse(1800);
     renderPhone(false, true);
     if (keepFocus) document.getElementById('aiInput')?.focus();
-    showSnack(isConnected() ? `回答已通过${state.outputTarget}播报` : '未连麦：已通过手机扬声器播报');
+    showSnack(`回答已通过${state.outputTarget}播报`);
   } else {
     renderPhone(false, true);
     if (keepFocus) document.getElementById('aiInput')?.focus();
@@ -4084,13 +4116,18 @@ function sendAiPrompt(text, keepFocus) {
   }
 }
 function clearAiMsgs() {
+  if (state.aiMsgs.length) {
+    syncLiveAiRecord();
+    state.aiSessionCount++;
+  }
   state.aiMsgs = [];
   state.aiListening = false;
   renderPhone(true);
-  showSnack('已开启 AI 新对话');
+  showSnack('已归档旧对话至「全部记录」，AI 新对话已就绪');
 }
 
 function triggerAiVoiceAsk() {
+  if (!state.aiListening && !requireBoundMic('AI 语音提问')) return;
   if (state.wipingSd) { showSnack('正在清空存储卡，请稍候完成后再提问'); return; }
   if (!state.aiListening) {
     pauseOfflinePlayerIfRunning();
@@ -4102,7 +4139,7 @@ function triggerAiVoiceAsk() {
     // FP01.122: AI voice does not write SD -> silently runs in parallel with active download!
     state.aiListening = true;
     renderPhone();
-    showSnack(isConnected() ? '领夹麦语音收音中：请直接说话，再点麦克风发送提问' : '手机麦语音收音中：请直接说话，再点麦克风发送提问');
+    showSnack('领夹麦语音收音中：请直接说话，再点麦克风发送提问');
   } else {
     sendAiPrompt('离线录音怎么传回手机并生成会议导图？');
     scheduleAutoResumeDownloads();
@@ -4547,12 +4584,16 @@ function renderMeetDetailBody() {
   }
 }
 function toggleSummaryRead() {
+  if (!state.user.loggedIn || !isConnected() || !state.user.boundSn) {
+    showSnack('当前未连接领夹麦，暂不支持云端语音朗读（可离线阅读与复制导图）');
+    return;
+  }
   if (isDeviceRecording() && isConnected() && state.outputTarget === '领夹麦扬声器') {
     showSnack('录音进行中，请先结束录音再通过领夹麦播报');
     return;
   }
   hwSpeakPulse(1800);
-  showSnack(`正在通过${effectiveOutputTarget()}朗读会议思维导图（不关闭当前页面）`);
+  showSnack(`正在通过${state.outputTarget}朗读会议思维导图（不关闭当前页面）`);
 }
 
 function getActiveOffFile() {
@@ -4668,6 +4709,7 @@ function toggleDiarize() {
   showSnack(state.diarizeOn ? '已开启「区分说话人」分段标注' : '已切换为连续段落展示');
 }
 function runOfflineTranscribe() {
+  if (!requireBoundMic('云端离线转写')) return;
   const f = getActiveOffFile();
   if (!f) return;
   const btn = document.getElementById('btnRunOffAsr');
@@ -4683,7 +4725,10 @@ function runOfflineTranscribe() {
 }
 function openOfflineSummary() {
   const f = getActiveOffFile();
-  if (!f || !f.transcribed) { showSnack('请先点击左侧「转写录音」（有效字数超 300 字可出导图）'); return; }
+  if (!f || !f.transcribed) {
+    showSnack(isConnected() ? '请先点击左侧「转写录音」（有效字数超 300 字可出导图）' : '未连麦暂不可发起云端转写，连麦转写完成后可离线查看脑图');
+    return;
+  }
   upsertOfflineRecord(f);
   closeSub('subOfflineAudio');
   openMeetDetail('rec-' + f.id, 'mind');
@@ -4840,7 +4885,13 @@ function addCustomPhrase() {
   const dstEl = document.getElementById('newPhraseDst');
   const src = (srcEl?.value || '').trim();
   if (!src) { showSnack('请先输入要收藏的原文短语'); srcEl?.focus(); return; }
-  const dst = (dstEl?.value || '').trim() || buildTypedTranslation(src, state.srcLang.code, state.dstLang.code);
+  const rawDst = (dstEl?.value || '').trim();
+  if (!rawDst && (!state.user.loggedIn || !isConnected() || !state.user.boundSn)) {
+    showSnack('未连接领夹麦时请手动填写译文，或连麦后自动生成译文');
+    dstEl?.focus();
+    return;
+  }
+  const dst = rawDst || buildTypedTranslation(src, state.srcLang.code, state.dstLang.code);
   state.savedPhrases.unshift({ id: 'sp-' + Date.now(), src, dst, dir: `${state.srcLang.code} → ${state.dstLang.code}` });
   state.phraseFormOpen = false;
   openPhrasesSheet();
@@ -4964,6 +5015,12 @@ function openVoiceSheet() {
 }
 function pickVoice(id) {
   state.voiceId = id;
+  if (!isConnected() || !state.user.loggedIn) {
+    openVoiceSheet();
+    showSnack(`已保存音色偏好：${VOICES.find(x => x.id === id).name}（连麦后支持试听）`);
+    renderPhone();
+    return;
+  }
   if (isDeviceRecording() && isConnected() && state.outputTarget === '领夹麦扬声器') {
     openVoiceSheet();
     showSnack('已保存音色（录音进行中暂不外放试听）');
@@ -4988,7 +5045,7 @@ function openPairingSheet() {
           <div style="font-weight:700;">SoniTalk 翻译领夹麦（SN-8042）</div>
           <div class="num" style="font-size:var(--type-label-sm);color:var(--m-ink-muted);">信号极佳 · 支持离线存储卡录音（示例 32GB）</div>
         </div>
-        <span class="state-tag mint">${isConnected() && (!state.user.loggedIn || state.user.boundSn) ? '已连接' : (state.user.loggedIn && !state.user.boundSn ? '连接并绑定' : '一键连接')}</span>
+        <span class="state-tag mint">${!state.user.loggedIn ? '登录后绑定' : (isConnected() && state.user.boundSn ? '已连接' : '连接并绑定')}</span>
       </div>
     </div>
   ` : `
@@ -5008,11 +5065,11 @@ function openPairingSheet() {
       </div>
       <div style="font-size:var(--type-label-md);line-height:1.5;">
         <strong style="display:block;margin-bottom:2px;">1. 拨动侧边电源至 ON</strong>
-        保持领夹麦靠近手机；未连手机时按录音键也可直接离线存卡。
+        声云译与领夹麦强绑定：连接后解锁实时翻译、会议与 AI；未连麦时可到「记录」复盘历史纪要与本机原声。
       </div>
     </div>
     ${deviceListHtml}
-    <button class="m-btn soft-coral" style="width:100%;" onclick="closeSheet(); if(!state.hwPower){ state.scenario='disconnected'; renderPhone(); } else { applyScenario('disconnected'); }">暂不连接，用手机麦克风先体验</button>
+    <button class="m-btn outlined" style="width:100%;" onclick="closeSheet(); setTab('records');">暂不连接，去查看历史记录</button>
   `, false, 'pairing');
 }
 
@@ -5024,10 +5081,10 @@ function openPrivacyGate() {
     </p>
     <div style="background:var(--m-surface-soft);border-radius:14px;padding:10px 12px;font-size:var(--type-label-md);color:var(--m-ink-sub);line-height:1.6;">
       1. 仅在您点击配对设备时按需申请<strong>蓝牙权限</strong>（Android 11 及以下系统要求定位权限仅用于蓝牙扫描，不采集位置）；<br>
-      2. 仅在无麦试用语音功能时申请<strong>麦克风权限</strong>；<br>
+      2. 语音采集经由声云译领夹麦完成，不申请手机本地麦克风权限；<br>
       3. 同意前不初始化三方服务、不申请权限、不联网传输数据。
     </div>
-    <button class="m-btn mint" style="width:100%;" onclick="closeSheet(); showSnack('已同意合规协议，可正常扫描配对或试用');">同意并继续</button>
+    <button class="m-btn mint" style="width:100%;" onclick="closeSheet(); showSnack('已同意合规协议，请登录并连接领夹麦或复盘历史记录');">同意并继续</button>
     <button class="m-btn outlined" style="width:100%;" onclick="closeSheet(); showSnack('已拒绝协议：应用将保持零权限与零联网状态并退出');">不同意并退出应用</button>
   `, true);
 }
@@ -5042,7 +5099,7 @@ function openLoginSheet() {
   openSheet(`
     <div class="sheet-head"><h3>手机号短信登录</h3><button class="mini-act" onclick="closeSheet()">关闭</button></div>
     <div style="font-size:var(--type-label-md);color:var(--m-ink-sub);line-height:1.55;">
-      未注册手机号验证后将自动创建账号；登录后自动云同步翻译记录、会议脑图与常用短语，支持绑定领夹麦激活云端额度。
+      未注册手机号验证后将自动创建账号；登录并连接绑定领夹麦后解锁实时翻译、会议与 AI 助手，并云同步历史记录与常用短语。
     </div>
     <div class="sms-field">
       <span class="sms-prefix num">+86</span>
@@ -5053,11 +5110,11 @@ function openLoginSheet() {
       <button type="button" id="btnSendSms" class="sms-code-btn num" ${cd > 0 ? 'disabled' : ''} onclick="sendSmsCode()">${cd > 0 ? cd + 's 重发' : '获取验证码'}</button>
     </div>
     <label class="agree-row">
-      <input type="checkbox" id="smsAgreeChk" checked />
+      <input type="checkbox" id="smsAgreeChk" />
       <span>我已阅读并同意 <button type="button" class="link-inline" onclick="event.preventDefault(); showSnack('正在打开《声云译用户服务协议》')">《用户协议》</button> 与 <button type="button" class="link-inline" onclick="event.preventDefault(); showSnack('正在打开《声云译隐私保护政策》')">《隐私政策》</button></span>
     </label>
     <button class="m-btn mint" style="width:100%;" onclick="submitSmsLogin()">登录 / 注册</button>
-    <button class="m-btn outlined" style="width:100%;" onclick="closeSheet(); showSnack('游客体验模式：可直接用手机麦体验翻译与 AI 问答')">暂不登录，先游客体验</button>
+    <button class="m-btn outlined" style="width:100%;" onclick="closeSheet(); setTab('records'); showSnack('未登录仅支持查看历史示例与合规说明，使用核心功能请先登录并连接领夹麦');">暂不登录，仅查看历史与合规</button>
   `);
 }
 function sendSmsCode() {
@@ -5102,22 +5159,28 @@ function submitSmsLogin() {
   // Newly logged-in account starts with clip-on mic unbound & Bluetooth detached until explicitly paired/bound
   stopRecording(true);
   pauseAllDownloadsForDisconnect('切换账号已暂停导入');
+  state.typeInputOpen = false;
   state.user.boundSn = '';
   state.scenario = 'disconnected';
   ['simConnected', 'simOfflineJoin', 'simDisconnected', 'simLowBat'].forEach(id => document.getElementById(id).classList.remove('active'));
   document.getElementById('simDisconnected').classList.add('active');
   closeSheet();
   renderPhone();
-  showSnack(`登录成功（${state.user.phone}），当前暂未绑定领夹麦`);
+  showSnack(`登录成功（${state.user.phone}），请开机并连接绑定领夹麦以解锁核心功能`);
 }
 function connectAndBindDevice() {
+  if (!state.user.loggedIn) {
+    openLoginSheet();
+    showSnack('强绑定要求：请先完成手机号短信登录，再连接并绑定领夹麦');
+    return;
+  }
   if (!state.hwPower) {
     showSnack('领夹麦已关机：请先将左侧 3D 领夹麦电源拨至 ON 开机');
     openPairingSheet();
     return;
   }
   if (isConnected()) {
-    if (state.user.loggedIn && !state.user.boundSn) {
+    if (!state.user.boundSn) {
       state.user.boundSn = 'SN-8042';
       renderPhone();
       showSnack('已将当前连接的领夹麦 SN-8042 绑定至账号');
@@ -5130,11 +5193,9 @@ function connectAndBindDevice() {
     stopHwOfflineRec(true);
   }
   applyScenario('connected');
-  if (state.user.loggedIn) {
-    state.user.boundSn = 'SN-8042';
-    renderPhone();
-    showSnack(`已连接并绑定领夹麦 SN-8042（电量 ${batteryVal()}%）`);
-  }
+  state.user.boundSn = 'SN-8042';
+  renderPhone();
+  showSnack(`已连接并绑定领夹麦 SN-8042（电量 ${batteryVal()}%）`);
 }
 function reconnectBoundDevice() {
   if (!state.hwPower) {
@@ -5178,6 +5239,7 @@ function openAccountSheet() {
 function detachDeviceSession(reason) {
   stopRecording(true);
   pauseAllDownloadsForDisconnect(reason || '设备已解绑');
+  state.typeInputOpen = false;
   state.scenario = 'disconnected';
   ['simConnected', 'simOfflineJoin', 'simDisconnected', 'simLowBat'].forEach(id => document.getElementById(id).classList.remove('active'));
   document.getElementById('simDisconnected').classList.add('active');
@@ -5195,7 +5257,7 @@ function logoutUser() {
   detachDeviceSession('已退出登录');
   closeSheet();
   renderPhone();
-  showSnack('已退出登录并断开设备（切换为游客体验态，本机记录仍保留）');
+  showSnack('已退出登录并断开设备（本机历史记录保留，使用核心功能需重新登录并连麦）');
 }
 function confirmDeleteAccount() {
   openSheet(`
@@ -5466,12 +5528,13 @@ function renderPhone(animateBody, scrollBottom) {
       const lowAlert = (conn && state.scenario === 'low_bat')
         ? `<div class="alert-strip">领夹麦电量仅剩 9%，存储卡剩余 2.4 GB（示例），请及时充电并同步离线录音</div>` : '';
       const pairTitle = state.user.loggedIn
-        ? (state.user.boundSn ? `回连领夹麦（${state.user.boundSn}）` : '扫描并绑定领夹麦')
-        : '开机秒连领夹麦';
+        ? (state.user.boundSn ? `请先连接领夹麦（${state.user.boundSn}）` : '请先绑定并连接领夹麦')
+        : '登录并连接领夹麦后使用';
       const pairDesc = state.user.loggedIn
-        ? (state.user.boundSn ? '开机靠近自动回连；未带硬件时可用手机麦体验翻译。' : '当前账号暂未绑定领夹麦；未带硬件可先用手机麦体验。')
-        : '支持手机号验证码登录云同步记录；未带硬件也能先用手机麦体验。';
-      const pairCta = state.user.loggedIn && !state.user.boundSn ? '扫描绑定设备' : '扫描连接设备';
+        ? 'App 与领夹麦强绑定：连接后解锁双语翻译、打字译与会议；未连麦可到「记录」查看历史。'
+        : '请先完成手机号短信登录并连接领夹麦；未连麦时可到「记录」复盘历史纪要与本机原声。';
+      const pairCta = state.user.loggedIn ? (state.user.boundSn ? '扫描连接领夹麦' : '扫描并绑定领夹麦') : '登录并绑定领夹麦';
+      const pairAct = state.user.loggedIn ? 'openPairingSheet()' : 'openLoginSheet()';
       const pairCard = !conn ? `
         <div class="pair-card">
           <div class="pair-top">
@@ -5484,8 +5547,8 @@ function renderPhone(animateBody, scrollBottom) {
             </div>
           </div>
           <div class="pair-btns">
-            <button class="m-btn mint" onclick="openPairingSheet()">${pairCta}</button>
-            <button class="m-btn soft-coral" onclick="triggerSpeak('src')">手机麦体验</button>
+            <button class="m-btn mint" onclick="${pairAct}">${pairCta}</button>
+            <button class="m-btn outlined" onclick="setTab('records')">查看历史记录</button>
           </div>
         </div>
       ` : '';
@@ -5506,7 +5569,7 @@ function renderPhone(animateBody, scrollBottom) {
       `;
 
       const emptyHint = !conn
-        ? `当前未连接领夹麦，点左下薄荷键用手机麦说${state.srcLang.name}，点右下柔桃键说${state.dstLang.name}。`
+        ? `当前未连接领夹麦，请先拨开电源并连接硬件后再开始双语翻译（历史记录可在「记录」查看）。`
         : `按领夹麦按键或点左下薄荷键说${state.srcLang.name}，点右下柔桃键让对方说${state.dstLang.name}。`;
       const emptyGuide = state.turns.length === 0 ? `
         <div class="storage-card" style="text-align:center;padding:24px 18px;">
@@ -5554,7 +5617,7 @@ function renderPhone(animateBody, scrollBottom) {
       const targetName = state.recSide === 'src' ? state.dstLang.name : state.srcLang.name;
       const waveSection = state.recording ? `
         <div class="live-guide-bar num">
-          <span class="live-guide-main"><span class="s-dot rec"></span><span>${conn ? '领夹麦收音中' : '手机麦收音中'} · 译成 ${targetName} · <span id="liveRecClock">${fmtSec(state.recSec)}</span></span></span>
+          <span class="live-guide-main"><span class="s-dot rec"></span><span>领夹麦收音中 · 译成 ${targetName} · <span id="liveRecClock">${fmtSec(state.recSec)}</span></span></span>
           <button type="button" class="live-cancel-btn" onclick="cancelRecording()">取消</button>
         </div>
       ` : `
@@ -5566,7 +5629,7 @@ function renderPhone(animateBody, scrollBottom) {
           </div>
           ${state.playingTurn
             ? `<span class="wave-state" style="color:var(--d-mint);"><span class="s-dot ok"></span>播报中</span>`
-            : `<span class="wave-state"><span class="s-dot ${conn?'ok':'off'}"></span>${!state.autoSpeak ? '静音仅出字' : (conn ? '双通道就绪' : '手机麦就绪')}</span>`}
+            : `<span class="wave-state"><span class="s-dot ${conn?'ok':'off'}"></span>${!conn ? '未连麦 · 已锁定' : (!state.autoSpeak ? '静音仅出字' : '双通道就绪')}</span>`}
         </div>
       `;
 
@@ -5596,22 +5659,22 @@ function renderPhone(animateBody, scrollBottom) {
           ${waveSection}
 
           <div class="dual-keys">
-            <button class="m-btn speak-key mint ${state.recording && state.recSide==='dst' ? 'dimmed' : ''}" onclick="triggerSpeak('src')">
+            <button class="m-btn speak-key mint ${(!conn || (state.recording && state.recSide==='dst')) ? 'dimmed' : ''}" onclick="triggerSpeak('src')">
               <span class="sk-txt">
                 <span class="sk-main"><span class="sk-label">${state.recording && state.recSide==='src' ? '结束录音' : '说 ' + state.srcLang.name}</span>${penBadgeHtml}</span>
-                <span class="sk-sub">译成 ${state.dstLang.name}</span>
+                <span class="sk-sub">${conn ? '译成 ' + state.dstLang.name : '需先连接领夹麦'}</span>
               </span>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
             </button>
-            <button class="m-btn speak-key ${state.recording && state.recSide==='dst' ? 'coral' : 'soft-coral'} ${state.recording && state.recSide==='src' ? 'dimmed' : ''}" onclick="triggerSpeak('dst')">
+            <button class="m-btn speak-key ${state.recording && state.recSide==='dst' ? 'coral' : 'soft-coral'} ${(!conn || (state.recording && state.recSide==='src')) ? 'dimmed' : ''}" onclick="triggerSpeak('dst')">
               <span class="sk-txt">
                 <span class="sk-main"><span class="sk-label">${state.recording && state.recSide==='dst' ? '结束录音' : '说 ' + state.dstLang.name}</span></span>
-                <span class="sk-sub">译成 ${state.srcLang.name}</span>
+                <span class="sk-sub">${conn ? '译成 ' + state.srcLang.name : '需先连接领夹麦'}</span>
               </span>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
             </button>
           </div>
-          <div class="dock-caption">${conn ? '麦键跟随当前页 · 在本页按领夹麦即说左侧语种' : '未连麦时使用手机麦克风体验 · 连接硬件享领口播报'}</div>
+          <div class="dock-caption">${conn ? '麦键跟随当前页 · 在本页按领夹麦即说左侧语种' : '领夹麦强绑定模式 · 连麦后解锁翻译与打字译，未连麦可回看历史'}</div>
         </div>
       `;
       animateWave();
@@ -5634,7 +5697,7 @@ function renderPhone(animateBody, scrollBottom) {
           </div>
         </div>
         <div class="keepalive-strip ${state.recording ? 'live' : ''}">
-          <span>${state.recording ? (state.autoPausedDlId ? '保活中 · 离线导入已暂停（散会 3 秒自动续传）' : (conn ? '前台通知保活中 · 点下方「★ 标重点」实时记要点' : '手机麦保活中 · 实时转写保存在本机')) : '录音后自动出纪要与脑图 · 点上方步骤可先预览'}</span>
+          <span>${state.recording ? (state.autoPausedDlId ? '保活中 · 离线导入已暂停（散会 3 秒自动续传）' : '前台通知保活中 · 点下方「★ 标重点」实时记要点') : (conn ? '录音后自动出纪要与脑图 · 点上方步骤可先预览' : '未连麦 · 连接领夹麦后开录，点上方步骤可预览历史脑图')}</span>
           <div style="display:inline-flex;gap:6px;align-items:center;">
             ${!state.recording && state.meetStep === 3 ? `<button class="mini-act" onclick="startFreshMeeting()">新开一场</button>` : ''}
             <button class="mini-act violet" onclick="openLangSheet(true)">${state.srcLang.name}</button>
@@ -5654,11 +5717,11 @@ function renderPhone(animateBody, scrollBottom) {
             <div class="turn-card ai-card ${l.flagged ? 'flagged' : ''}">
               <div class="turn-meta num">
                 <span class="dir-pill">${l.ts} · ${state.meetIsDemo && !state.recording ? '示例转写' : '实时转写'}</span>
-                ${l.flagged ? '<span class="flag-pill">★ 已标重点</span>' : `<span>${conn ? '同步落盘' : '本机保存'}</span>`}
+                ${l.flagged ? '<span class="flag-pill">★ 已标重点</span>' : `<span>${state.meetIsDemo && !state.recording ? '示例预览' : '同步落盘'}</span>`}
               </div>
               <div class="turn-dst" style="font-size:var(--type-body-md);font-weight:${l.flagged ? 600 : 500};">${l.text}</div>
             </div>
-          `).join('') : `<div class="storage-card" style="text-align:center;padding:24px 18px;"><div style="font-size:var(--type-title-md);font-weight:700;margin-bottom:6px;">会议记录已就绪</div><div style="font-size:var(--type-label-md);color:var(--m-ink-sub);">${conn ? '点击下方按钮或按领夹麦按键开始实时转写并同步存卡。' : '当前未连领夹麦，点下方按钮可使用手机麦开始会议转写（本机保存）。'}</div></div>`}
+          `).join('') : `<div class="storage-card" style="text-align:center;padding:24px 18px;"><div style="font-size:var(--type-title-md);font-weight:700;margin-bottom:6px;">${conn ? '会议记录已就绪' : '请先连接领夹麦'}</div><div style="font-size:var(--type-label-md);color:var(--m-ink-sub);">${conn ? '点击下方按钮或按领夹麦按键开始实时转写并同步存卡。' : '领夹麦与 App 强绑定：请先开机并连接领夹麦后再开始会议记录，历史脑图可在「记录」查看。'}</div></div>`}
         </div>
       `;
       dock.innerHTML = state.recording ? `
@@ -5671,15 +5734,15 @@ function renderPhone(animateBody, scrollBottom) {
             <button class="m-btn outlined" onclick="toggleMeetPause()">${state.meetPaused ? '继续' : '暂停'}</button>
             <button class="m-btn coral" onclick="stopRecording(false)">结束保存</button>
           </div>
-          <div class="dock-caption">${conn ? '按领夹麦主按键可直接结束保存；重点标记请点上方「★ 标重点」' : '手机麦录音中（未连领夹麦，不写入设备存储卡）'}</div>
+          <div class="dock-caption">按领夹麦主按键可直接结束保存；重点标记请点上方「★ 标重点」</div>
         </div>
       ` : `
         <div class="dopamine-dock" style="text-align:center;">
-          <button class="m-btn violet" style="width:100%;min-height:54px;border-radius:999px;" onclick="triggerSpeak('src')">
+          <button class="m-btn ${conn ? 'violet' : 'outlined'}" style="width:100%;min-height:54px;border-radius:999px;" onclick="triggerSpeak('src')">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
-            <span>${conn ? '开始会议记录（同步存卡）' : '开始会议记录（手机麦本机保存）'}</span>${meetPenBadge}
+            <span>${conn ? '开始会议记录（同步存卡）' : '请先连接领夹麦开始会议'}</span>${meetPenBadge}
           </button>
-          <div class="dock-caption">${conn ? '麦键跟随当前页 · 在本页按领夹麦直接开始会议录音' : '未连麦时使用手机麦克风录音，连接领夹麦享同步存卡'}</div>
+          <div class="dock-caption">${conn ? '麦键跟随当前页 · 在本页按领夹麦直接开始会议录音' : '领夹麦强绑定模式 · 未连麦不可开录，可到「记录」复盘历史脑图'}</div>
         </div>
       `;
     }
@@ -5695,8 +5758,26 @@ function renderPhone(animateBody, scrollBottom) {
       </div>
       ${bgSyncStrip}
     `;
+    const aiLockBanner = !conn ? `
+      <div class="pair-card">
+        <div class="pair-top">
+          <div class="pen-badge">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2.5" width="10" height="19" rx="5"/><circle cx="12" cy="9" r="2"/><line x1="12" y1="14" x2="12" y2="17"/></svg>
+          </div>
+          <div class="pair-copy">
+            <h3>请先连接领夹麦使用 AI 助手</h3>
+            <p>强绑定模式下未连麦不可发起新提问；历史问答可在「记录」查看。</p>
+          </div>
+        </div>
+        <div class="pair-btns">
+          <button class="m-btn mint" onclick="${state.user.loggedIn ? 'openPairingSheet()' : 'openLoginSheet()'}">${state.user.loggedIn ? '去连接领夹麦' : '登录并连接'}</button>
+          <button class="m-btn outlined" onclick="setTab('records', 'ai')">看历史问答</button>
+        </div>
+      </div>
+    ` : '';
     body.innerHTML = `
       <div class="feed-pad">
+        ${aiLockBanner}
         <div class="chip-row scroll-x">
           <button class="m-chip" onclick="sendAiPrompt('今天合肥天气怎么样？')">今日天气查询</button>
           <button class="m-chip" onclick="sendAiPrompt('帮我润色一句展会英文回复')">润色英文回复</button>
@@ -5705,7 +5786,7 @@ function renderPhone(animateBody, scrollBottom) {
         ${state.aiMsgs.length === 0 ? `
           <div class="storage-card" style="text-align:center;padding:24px 18px;">
             <div style="font-size:var(--type-title-md);font-weight:700;margin-bottom:6px;">新对话已就绪</div>
-            <div style="font-size:var(--type-label-md);color:var(--m-ink-sub);line-height:1.6;">点击上方快捷问题、按领夹麦按键，或在下方输入提问随时开聊。</div>
+            <div style="font-size:var(--type-label-md);color:var(--m-ink-sub);line-height:1.6;">${conn ? '点击上方快捷问题、按领夹麦按键，或在下方输入提问随时开聊。' : '请先连接领夹麦后再发起语音或文字提问。'}</div>
           </div>
         ` : ''}
         ${state.aiMsgs.map(m => `
@@ -5731,13 +5812,13 @@ function renderPhone(animateBody, scrollBottom) {
     dock.innerHTML = `
       <div class="dopamine-dock">
         <div style="display:flex;gap:8px;align-items:center;">
-          <input id="aiInput" class="m-search" style="padding-left:14px;background:var(--m-surface-soft);" placeholder="打字提问，或点右侧语音随时开聊…" onkeydown="if(event.key==='Enter'){sendAiPrompt(this.value, true);}" />
-          <button class="m-btn ${state.aiListening?'coral':'soft-violet'}" style="width:48px;min-width:48px;padding:0;flex-shrink:0;" onclick="triggerAiVoiceAsk()" aria-label="语音提问或随时打断">
+          <input id="aiInput" class="m-search" style="padding-left:14px;background:var(--m-surface-soft);" placeholder="${conn ? '打字提问，或点右侧语音随时开聊…' : '请先连接领夹麦后再提问…'}" onkeydown="if(event.key==='Enter'){sendAiPrompt(this.value, true);}" />
+          <button class="m-btn ${state.aiListening?'coral':(conn?'soft-violet':'outlined')}" style="width:48px;min-width:48px;padding:0;flex-shrink:0;" onclick="triggerAiVoiceAsk()" aria-label="语音提问或随时打断">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
           </button>
-          <button class="m-btn violet" style="padding:0 14px;min-height:48px;flex-shrink:0;" onclick="sendAiPrompt(document.getElementById('aiInput').value, true)">发送</button>
+          <button class="m-btn ${conn?'violet':'outlined'}" style="padding:0 14px;min-height:48px;flex-shrink:0;" onclick="sendAiPrompt(document.getElementById('aiInput').value, true)">发送</button>
         </div>
-        <div class="dock-caption">${state.aiListening ? '正在语音收音… 再次点击麦克风立即发送并打断播报' : (!state.autoSpeak ? '静音模式（仅文字回答，点卡片「重听」可单次播报）· 内容由 AI 生成' : '内容由 AI 生成，仅供参考 · 新提问自动打断当前播报')}</div>
+        <div class="dock-caption">${!conn ? '领夹麦强绑定模式 · 连麦后解锁 AI 语音与文字提问（历史问答可在「记录」查看）' : (state.aiListening ? '正在语音收音… 再次点击麦克风立即发送并打断播报' : (!state.autoSpeak ? '静音模式（仅文字回答，点卡片「重听」可单次播报）· 内容由 AI 生成' : '内容由 AI 生成，仅供参考 · 新提问自动打断当前播报'))}</div>
       </div>
     `;
   } else if (state.tab === 'records') {
@@ -5810,10 +5891,10 @@ function renderPhone(animateBody, scrollBottom) {
     `;
     const isBound = state.user.loggedIn && !!state.user.boundSn;
     const hwSubText = isBound
-      ? (conn ? `已绑定账号 ${state.user.phone} · 云额度已激活` : `已绑 ${state.user.boundSn} · 当前未连接蓝牙`)
+      ? (conn ? `已绑定账号 ${state.user.phone} · 云额度已激活` : `已绑 ${state.user.boundSn} · 未连麦（仅支持复盘历史）`)
       : (conn
-        ? (state.user.loggedIn ? '蓝牙已连 · 尚未绑定至当前账号' : '蓝牙已连 · 登录后可绑定设备并云同步')
-        : '暂未绑定领夹麦 · 开机靠近后点击下方绑定');
+        ? (state.user.loggedIn ? '蓝牙已连 · 尚未绑定至当前账号' : '请先登录账号并绑定设备')
+        : (state.user.loggedIn ? '暂未绑定领夹麦 · 开机靠近后点击下方绑定' : '强绑定模式 · 登录并连麦后解锁翻译、会议与 AI'));
     const hwBtnsHtml = isBound
       ? `<div class="dual-keys">
            <button class="m-btn mint" onclick="openPairingSheet()">更换设备</button>
@@ -5824,7 +5905,7 @@ function renderPhone(animateBody, scrollBottom) {
              <button class="m-btn mint" onclick="${state.user.loggedIn ? 'bindCurrentDevice()' : 'openLoginSheet()'}">${state.user.loggedIn ? '绑定当前领夹麦' : '登录账号'}</button>
              <button class="m-btn outlined" onclick="detachDeviceSession('已手动断开蓝牙'); renderPhone(); showSnack('已断开领夹麦蓝牙连接');">断开连接</button>
            </div>`
-        : `<button class="m-btn mint" style="width:100%;" onclick="openPairingSheet()">扫描并绑定领夹麦</button>`);
+        : `<button class="m-btn mint" style="width:100%;" onclick="${state.user.loggedIn ? 'openPairingSheet()' : 'openLoginSheet()'}">${state.user.loggedIn ? '扫描并绑定领夹麦' : '登录并绑定领夹麦'}</button>`);
     body.innerHTML = `
       <div class="feed-pad">
         ${userCardHtml}
@@ -5871,9 +5952,9 @@ function renderPhone(animateBody, scrollBottom) {
             <span>译文自动播报</span>
             ${M3_SWITCH(state.autoSpeak, '译文自动播报')}
           </div>
-          <div class="set-row" onclick="state.outputTarget = state.outputTarget==='领夹麦扬声器'?'手机扬声器':'领夹麦扬声器'; renderPhone(); showSnack('播报输出偏好已设为：'+state.outputTarget + (isConnected() ? '' : '（未连麦时自动走手机）'));">
+          <div class="set-row" onclick="state.outputTarget = state.outputTarget==='领夹麦扬声器'?'手机扬声器':'领夹麦扬声器'; renderPhone(); showSnack('连麦播报输出偏好已设为：'+state.outputTarget);">
             <span>播报输出设备</span>
-            <span class="set-val">${!conn && state.outputTarget==='领夹麦扬声器' ? '领夹麦（未连走手机）' : state.outputTarget}</span>
+            <span class="set-val">${state.outputTarget}</span>
           </div>
           <div class="set-row" onclick="openVoiceSheet()">
             <span>朗读音色与试听</span>
@@ -5974,7 +6055,7 @@ function copyStoreCopy() {
     '【商店标题】声云译 - AI双语翻译机',
     '【一句话简介】戴在领口的双语翻译机，支持离线存储录音与会议导图',
     '【核心介绍】搭配声云译 AI 翻译领夹麦，解放双手实现百余语种实时互译与麦端清晰播报；机身附加存储功能，不带手机按一下即可独立离线录音，连回一键同步区分说话人转写并生成 AI 思维导图，同时内置随身 AI 语音助手。',
-    '【审核备注】本应用为领夹式双语翻译机配套软件，未连接硬件时可在首页直接点击「手机麦体验」测试翻译与 AI 问答，并在「记录」页查看内置商务会议演示与思维导图。'
+    '【审核备注】本应用为声云译领夹麦硬件强配套客户端（方案 1 强绑定），未连接领夹麦时支持浏览内置商务会议示例脑图、回听本机已同步原声并核验隐私与账号注销流程；实时翻译、会议与 AI 助手需登录并连接领夹麦使用，已随审附上 30 秒真机联调录屏与审核测试说明。'
   ].join('\n');
   navigator.clipboard?.writeText(copy).catch(() => {});
   showStudioToast('已复制商店简介与无硬件过审备注（可直接发给朱福）');
